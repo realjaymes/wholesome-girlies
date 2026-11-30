@@ -88,7 +88,9 @@ main [hidden]{display:none!important} /* .card and .app-install set display, whi
 .app-backup[open] summary::after{transform:rotate(135deg)}
 .app-backup[open] summary{border-bottom:2px dashed var(--line);border-radius:14px 14px 0 0}
 .app-backup p{margin:12px 14px 0;font-size:.95rem}
-.app-backup .app-btns{margin:14px 14px 14px}
+.app-backup .app-btns{margin:14px 14px 0}
+/* an open panel keeps the same 14px inside its border at the bottom as at the sides, so the last button never sits on the card edge */
+details.app-backup[open]{padding-bottom:14px}
 @media (prefers-reduced-motion:reduce){.app-backup summary::after{transition:none}}
 /* Get help: the open Telegram group for shared questions, care@ for anything private (installed app only) */
 .app-help-pick{margin:12px 14px 10px;display:grid;gap:10px}
@@ -96,7 +98,7 @@ main [hidden]{display:none!important} /* .card and .app-install set display, whi
 .app-help-opt:hover{text-decoration:none}.app-help-opt .t{flex:1;min-width:0}.app-help-opt small{display:block;font-weight:600;font-size:.82rem;color:var(--plum-soft);margin-top:2px}
 .app-help-ico{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink)}
 .app-help-ico.tgb{background:#2AABEE;color:#fff}.app-help-ico.mlb{background:var(--peach-t);color:var(--ink)}
-.app-help .app-help-note{margin:0 14px 14px;font-size:.85rem}
+.app-help .app-help-note{margin:0 14px;font-size:.85rem}
 .app-code{flex:1 1 0;min-width:0;font:inherit;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:10px 12px;border:2px solid var(--ink,#33322A);border-radius:12px;background:#fff}
 .app-btns .btn[type=submit]{flex:0 0 auto}
 .app-name{flex:1 1 0;min-width:0;font:inherit;font-weight:700;padding:10px 12px;border:2px solid var(--ink,#33322A);border-radius:12px;background:#fff}

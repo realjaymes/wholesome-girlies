@@ -4,6 +4,9 @@
 //   text above a button      --cta-above   (the gap from the block above to the button)
 //   text below a button      --cta-below   (the gap from the button to the small line under it)
 //   between buttons          --cta-stack   (stacked buttons, and buttons side by side in a row)
+//   button to its card edge  at least EDGE_MIN (12px): a button never sits on the border of the card that holds it
+//
+// Every <details> panel is opened before measuring, so buttons inside an accordion are checked too.
 //
 // Pages: every page the site serves at 390 wide (phone), the app and tool pages again in the states that show cards
 // (signed out, the First 100 offer open, paused full, no count, a buyer, a member, a streak sheet), and a spot check at 1280.
@@ -105,12 +108,14 @@ const WIDE_PAGES = ['/', '/tools/', '/pregnancy/guides/', '/programs/first-pregn
 
 // ── the measurement, run inside the page ──
 function measureInPage() {
+  document.querySelectorAll('details:not([open])').forEach((d) => { d.open = true; });
   const CTA = '.btn, a.btn, button.btn, .wg-app-btn, .signin-btn, .fx-cta, .wg-mine-btn, .app-btns > *, .wg-app-btns > *, .tl-btns > *, .hub-ctas > *';
   const SKIP = 'header, nav, footer, .sticky-cta, #wg-app-nav, .wg-pill, .wgc-x, [class*="cm__"], [class*="pm__"], [id*="cm"], .nav-cta, .nav-stages-btn, [aria-hidden="true"]';
   const cs = (e) => getComputedStyle(e);
   const rectOf = (e) => e.getBoundingClientRect();
   const shown = (e) => { const r = rectOf(e); const c = cs(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && c.opacity !== '0'; };
   const isBox = (e) => { const c = cs(e); return ['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(c['border' + s + 'Width']) > 0 && c['border' + s + 'Style'] !== 'none') || (c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || c.boxShadow !== 'none'; };
+  const isCard = (e) => { const c = cs(e); return ['Top', 'Right', 'Bottom', 'Left'].every((s) => parseFloat(c['border' + s + 'Width']) > 0 && c['border' + s + 'Style'] !== 'none') || (c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || c.boxShadow !== 'none'; };
   const flat = (s) => s.replace(/\s+/g, '');
   const ctaOnly = (c) => {
     if (c.matches(CTA)) return true;
@@ -177,6 +182,18 @@ function measureInPage() {
         else if (g >= -1) out.push({ kind: (prev.el && hasField(prev.el)) ? 'field' : 'above', gap: Math.round(g * 10) / 10, comp, name });
       }
     }
+    // the edge: the nearest card around the button row must leave room on every side
+    // (a card has a border all round, a background or a shadow; a single divider line is not a card)
+    for (let p = u.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (!isCard(p)) continue;
+      if (p.matches('section, main, body, html')) break;
+      const pr = rectOf(p), pc = cs(p);
+      const bw = (s) => parseFloat(pc['border' + s + 'Width']) || 0;
+      const sides = { top: r.top - pr.top - bw('Top'), bottom: pr.bottom - bw('Bottom') - r.bottom, left: r.left - pr.left - bw('Left'), right: pr.right - bw('Right') - r.right };
+      const [side, g] = Object.entries(sides).sort((a, b) => a[1] - b[1])[0];
+      out.push({ kind: 'edge', gap: Math.round(g * 10) / 10, comp: label(u) + ' ' + side, name });
+      break;
+    }
     // the neighbour after (a following button is counted from that button's side)
     let m = u.nextSibling, next = null, hid2 = false;
     while (m && !(next = present(m))) { if (m.nodeType === 1 && !SKIPTAG.test(m.tagName)) hid2 = true; m = m.nextSibling; }
@@ -194,6 +211,7 @@ function measureInPage() {
   return { found: out, tok };
 }
 
+const EDGE_MIN = 12; // a button row keeps at least this much room inside its card's border
 const FAR = 64; // a gap this big is a section break, not text next to a button
 const TOKEN_OF = { above: '--cta-above', below: '--cta-below', stack: '--cta-stack', row: '--cta-stack', field: '--cta-above', misaligned: '--cta-zero' };
 
@@ -248,6 +266,7 @@ const TOKEN_OF = { above: '--cta-above', below: '--cta-below', stack: '--cta-sta
   if (!tokens) { console.log('\nNo --cta-* tokens found on :root, so nothing to enforce.'); process.exit(REPORT_ONLY ? 0 : 1); }
   rows.forEach((r) => {
     if (r.gap > FAR) return;
+    if (r.kind === 'edge') { if (r.gap < EDGE_MIN) bad.push({ ...r, want: '>=' + EDGE_MIN }); return; }
     const want = r.kind === 'misaligned' ? 0 : tokens[TOKEN_OF[r.kind]];
     if (want == null || Math.abs(r.gap - want) > TOL) bad.push({ ...r, want });
   });
