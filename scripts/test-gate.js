@@ -61,7 +61,13 @@ const TY = (s) => `/programs/${s}/thank-you`;
   ok(locked(await get(TY(FBP), 'wg_pass=' + mint([FBP], { tamper: true })), FBP), 'a tampered cookie opens nothing');
   ok(locked(await get(TY(FBP), 'wg_pass=' + mint([FBP], { exp: now() - 10 })), FBP), 'an expired cookie opens nothing');
   ok(locked(await get(TY(FBP), 'wg_pass=' + mint([FBP], { secret: 'other' })), FBP), 'a cookie signed with another secret opens nothing');
-  ok((await fetch(BASE + '/api/pass')).status === 405, 'GET /api/pass is refused');
+  const readPass = async (cookie) => { const r = await fetch(BASE + '/api/pass', { headers: cookie ? { cookie } : {} }); return { status: r.status, set: r.headers.get('set-cookie'), body: await r.json().catch(() => ({})) }; };
+  const none = await readPass();
+  ok(none.status === 200 && JSON.stringify(none.body.programs) === '[]' && !none.set, 'GET /api/pass with no cookie lists no programs and sets nothing');
+  const twoRead = await readPass(b.cookie);
+  ok(twoRead.status === 200 && JSON.stringify(twoRead.body.programs) === JSON.stringify([FBP, PPR].sort()) && !twoRead.set, 'GET /api/pass lists the programs the cookie opens and changes nothing');
+  ok(JSON.stringify((await readPass('wg_pass=' + mint([FBP], { tamper: true }))).body.programs) === '[]', 'GET /api/pass lists nothing for a tampered cookie');
+  ok((await fetch(BASE + '/api/pass', { method: 'PUT' })).status === 405, 'PUT /api/pass is refused');
   ok((await fetch(BASE + '/api/pass', { method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'application/json' }, body: JSON.stringify({ pass: mint([FBP]) }) })).status === 403, '/api/pass refuses another website as the origin');
 
   // 5. The bundle rule: a Complete Motherhood Journey pass opens the four motherhood programs in its market, not Wife Material.

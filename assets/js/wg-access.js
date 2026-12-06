@@ -111,16 +111,19 @@
   }
   // A flag only says "show this program in my app". From her account, flags are added for what she owns and dropped for what she
   // no longer owns (a refund, months that ended), so a typed link can never put a program in her app.
-  function reconcile(programs) {
-    var own = {}; programs.forEach(function (p) { own[p.slug] = 1; });
+  // keep = the programs this phone's pass cookie still opens (an old access code opens programs the account may not list).
+  // A tile stays while its program opens here, and nothing is dropped when the cookie could not be read (keep is null).
+  function reconcile(programs, keep) {
+    if (!keep) return;
+    var own = {}; programs.forEach(function (p) { own[p.slug] = 1; }); keep.forEach(function (s) { own[s] = 1; });
     HOME_KEYS.forEach(function (k) { var cur = jget(k), s = cur && slugOf(cur.u); if (s && !own[s]) del(k); });
   }
   function accountPrograms(acct) {
     return ((acct && acct.programs) || []).map(function (p) { return { slug: slugOf(p.home) || p.slug, ends: p.ends || '' }; }).filter(function (p) { return p.slug; });
   }
-  function applyPrograms(acct) {
+  function applyPrograms(acct, keep) {
     var list = accountPrograms(acct);
-    return homes().then(function () { reconcile(list); }, function () {}).then(function () { return Promise.all(list.map(function (p) { return addHome(p.slug, p.ends); })).then(function (added) {
+    return homes().then(function () { reconcile(list, keep); }, function () {}).then(function () { return Promise.all(list.map(function (p) { return addHome(p.slug, p.ends); })).then(function (added) {
       var got = added.filter(Boolean);
       // A Selar buyer's "Finish getting ..." card stops once sign-in lists what she bought.
       if (got.length) { var lead = jget('wg_lead'); if (lead && lead.product) { lead.product = ''; set('wg_lead', JSON.stringify(lead)); } }
@@ -129,9 +132,11 @@
   }
 
   // ── pass cookie ──
+  // Adds a pass to the cookie (or, with no pass, only reads it) and answers with the programs the cookie opens, or null.
   function sendPass(pass) {
-    if (!pass) return Promise.resolve();
-    return fetch('/api/pass', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pass: pass }) }).catch(function () {});
+    var init = pass ? { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pass: pass }) } : { method: 'GET', credentials: 'same-origin' };
+    return fetch('/api/pass', init).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return j && j.ok && Array.isArray(j.programs) ? j.programs : null; }, function () { return null; });
   }
 
   // ── her name: the account is the source, the phone keeps a copy so every page can greet her ──
@@ -216,8 +221,8 @@
     if (j.token) { set(SESSION, j.token); remember(acct || { email: '', name: '', programs: [] }); }
     if (acct && acct.name) writeName(acct.name);
     return sendPass(j.pass)
-      .then(function () {
-        if (acct) return applyPrograms(acct);
+      .then(function (keep) {
+        if (acct) return applyPrograms(acct, keep);
         // The earlier server answered with codes and no account; keep that working until the new server is live.
         return Promise.all((j.codes || []).map(function (c) { return addHome(slugOf(c.program_home)); })).then(function (a) { return a.filter(Boolean); });
       })
@@ -274,7 +279,8 @@
       },
       claim: function (body) {
         if (LANDING_UTM && body && !body.utm) body.utm = LANDING_UTM;
-        return request('POST', '/first1000/claim', body).then(function (j) {
+        // Signed in, her session goes with the claim: the server asks a buyer or a proved account to claim as herself.
+        return request('POST', '/first1000/claim', body, token() || undefined).then(function (j) {
           if (!j.ok) return j;
           push('first1000_claim');
           return adopt(j).then(function (a) { a.ok = true; return a; });
