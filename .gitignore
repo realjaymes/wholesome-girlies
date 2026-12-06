@@ -2,3 +2,4 @@
 serve.py
 __pycache__/
 .wrangler/
+.claude/
