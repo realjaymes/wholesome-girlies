@@ -509,7 +509,7 @@
       '.wg-mine-item{display:block;padding:10px 12px;border-radius:10px;color:var(--plum,#33322A)!important}.wg-mine-item:hover{background:var(--olive-t,#E3E6CC);text-decoration:none}' +
       '.wg-mine-item b{display:block;font-size:.95rem;line-height:1.3}.wg-mine-item span{display:block;font-size:.84rem;font-weight:600;color:var(--plum-soft,#6b6a60);margin-top:2px}' +
       '.wg-mine-item em{display:block;font-style:normal;font-size:.86rem;font-weight:800;color:var(--terracotta,#a0522d);margin-top:4px}' +
-      '.wg-mine-home{display:block;padding:0 12px 10px;font-size:.82rem;font-weight:700;color:var(--plum-soft,#6b6a60)!important}' +
+      '.wg-mine-home,.nav-links .wg-mine-home{display:block;padding:2px 12px 10px;font-size:.86rem;font-weight:700;color:var(--plum,#33322A)!important;text-decoration:underline;text-underline-offset:3px}' +
       '.wg-mine-menu .wg-mine-home:not(:last-child){border-bottom:1px solid var(--line,#e5e2d8);margin-bottom:6px}' +
       '@media (max-width:860px){.wg-mine{width:100%}.wg-mine-btn{pointer-events:none;padding:0;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--plum-soft,#6b6a60)}.wg-mine-btn:after{display:none}' +
       '.wg-mine-menu{display:block;position:static;width:auto;border:1.5px solid var(--ink,#33322A);box-shadow:none;margin-top:6px}}' +
@@ -534,7 +534,7 @@
     li.innerHTML = '<button type="button" class="wg-mine-btn" aria-expanded="false" aria-haspopup="true">My programs</button><div class="wg-mine-menu">' +
       list.map(function (p) {
         return '<a class="wg-mine-item" href="' + escHtml(p.href) + '"><b>' + escHtml(p.name) + '</b><span>' + escHtml(line(p)) + '</span><em>' + escHtml(p.btn) + ' &rarr;</em></a>' +
-          '<a class="wg-mine-home" href="' + escHtml(p.home) + '">Program home</a>';
+          '<a class="wg-mine-home" href="' + escHtml(p.home) + '">Program home &rarr;</a>';
       }).join('') + '</div>';
     ul.insertBefore(li, cta ? cta.parentNode : null);
     var btn = li.querySelector('button');

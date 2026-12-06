@@ -128,7 +128,7 @@ textarea { vertical-align: top; } /* no line-height gap between a text box and t
 @media (max-width: 860px) {
   .nav-links { display: none; }
   .nav-toggle { display: block; }
-  .nav-links.open { display: flex; position: absolute; top: 70px; left: 0; right: 0; flex-direction: column; background: var(--cream); padding: 18px 24px; gap: 16px; border-bottom: 1px solid var(--line); align-items: stretch; text-align: left; max-height: calc(100vh - 70px); overflow-y: auto; }
+  .nav-links.open { display: flex; position: absolute; top: 70px; left: 0; right: 0; flex-direction: column; background: var(--cream); padding: 18px 24px 28px; gap: 16px; border-bottom: 1px solid var(--line); align-items: stretch; text-align: left; max-height: calc(100vh - 70px - var(--wg-nav-h, 0px)); max-height: calc(100dvh - 70px - var(--wg-nav-h, 0px)); overflow-y: auto; overscroll-behavior: contain; }
   .nav-links.open > li > a:not(.nav-cta) { display: block; }
   .nav-links.open .nav-cta { display: inline-block; }
   .nav-stages-menu a { padding: 8px 0; }

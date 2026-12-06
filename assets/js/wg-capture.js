@@ -12,6 +12,8 @@
  * (stage is health data). The analytics event is capture_submit with capture_point and nothing else.
  * wg_capture_v1 = {"v":1,"lists":["stage_weekly:pregnancy","games"],"bar":<ms>} holds list names and the time the guide bar was
  * closed. It never holds an email. A list she already joined on this phone never shows its card again.
+ * The Period Tracker's card is a reminder for everyone ("Remind me 2 days before my next period", a calendar file of her next three
+ * periods); its weekly email for women trying for a baby opens from a link inside that card.
  * Date based reminders by email or push are not built (a decision for James and the lawyer). The calendar file is different:
  * it is made on her phone, by this script, and downloaded or opened there. Nothing is sent anywhere.
  * Quiet pages (loss, mental health, warning signs) show none of it. Text goes in with textContent, never innerHTML.
@@ -49,6 +51,7 @@
       '.wgc-card{margin:18px 0 0;text-align:left;clear:both}.wgc-card h3{margin:0 0 6px}.wgc-card p{margin:0 0 10px}.wgc-card .muted,.wgc-note{color:var(--plum-soft,#66645A);font-size:.88rem}' +
       '.wgc-form{display:grid;gap:10px;margin:10px 0 0}.wgc-form input[type=email]{width:100%;box-sizing:border-box;padding:12px 14px;font:inherit;border:2px solid var(--ink,#33322A);border-radius:12px;background:#fff}' +
       '.wgc-form .btn{justify-self:start}.app-install.no-btn .wgc-form .btn{display:inline-flex}.wgc-consent{display:flex;gap:8px;align-items:flex-start;font-size:.86rem;line-height:1.4;color:var(--plum-soft,#66645A)}.wgc-consent input{margin-top:3px;flex:none}' +
+      '.wgc-more{margin:12px 0 0;text-align:left}.wgc-more .link{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--ink,#33322A);text-decoration:underline;cursor:pointer}.wgc-weekly{margin:16px 0 0;padding-top:14px;border-top:2px dashed var(--line,#D9D3C2)}' +
       '.wgc-form+.wgc-note{margin-top:var(--cta-below,14px)}.wgc-msg{font-weight:800;margin:8px 0 0}.wgc-cal{margin:14px 0 0}' +
       '.wgc-bar{position:fixed;left:12px;right:12px;bottom:calc(var(--wg-nav-h,66px) + 12px);z-index:880;max-width:560px;margin:0 auto;background:#fff;border:2px solid var(--ink,#33322A);border-radius:16px;box-shadow:var(--sticker-sm,3px 3px 0 #33322A);padding:12px 14px;max-height:70vh;overflow:auto}' +
       '.wgc-bar-row{display:flex;gap:10px;align-items:center}.wgc-bar-row p{margin:0;flex:1;font-weight:800;font-size:.95rem;line-height:1.3}' +
@@ -115,7 +118,7 @@
   }
 
   // The calendar file. Built here, on her phone, from the dates already on the page. Nothing is sent anywhere.
-  function ics(lmpStr, cyc) {
+  function ics(lmpStr, cyc, periodsOnly) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(lmpStr || ''); if (!m) return '';
     var lmp = new Date(+m[1], +m[2] - 1, +m[3]), t = new Date(); t = new Date(t.getFullYear(), t.getMonth(), t.getDate());
     var P = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -134,6 +137,7 @@
       events.push(L.map(fold).join('\r\n'));
     }
     for (var k = 1; k <= 3; k++) { var p = add(lmp, cyc * k); ev('Girlies reminder', 'Your next period may start around this day.', p, p, '/fertility/tools/period-tracker'); }
+    if (periodsOnly) return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wholesome Girlies//Reminders//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'].concat(events, ['END:VCALENDAR']).join('\r\n') + '\r\n';
     var j = 1, ov = add(lmp, cyc * j - 14);
     while (add(ov, 1) < t && j < 40) { j++; ov = add(lmp, cyc * j - 14); } // the next window that is not over yet
     ev('Girlies: window', 'Your estimated fertile window.', add(ov, -5), add(ov, 1), '/fertility/tools/ovulation-calculator');
@@ -148,21 +152,50 @@
     var a = mk('a'); a.href = u; a.download = 'wholesome-girlies-reminders.ics'; d.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
   }
-  function calButton() {
+  function calButton(periodsOnly) {
     var wrap = mk('div', 'wgc-cal'), b = mk('button', 'btn btn-ghost', 'Add to my calendar'); b.type = 'button'; b.setAttribute('data-wgc-cal', '1');
     b.addEventListener('click', function () {
       var lmp = (d.getElementById('lmp') || {}).value, cs = w.WGStage && w.WGStage.fertility ? w.WGStage.fertility.effectiveCycle() : null;
       var cyc = cs && cs.source === 'average' ? cs.days : parseInt((d.getElementById('cyc') || {}).value, 10) || 28;
-      var text = ics(lmp, cyc); if (!text) return;
+      var text = ics(lmp, cyc, periodsOnly); if (!text) return;
       deliver(text); push({ event: 'calendar_add' });
     });
     wrap.appendChild(b); wrap.appendChild(mk('p', 'wgc-note', 'Your phone makes the file. Nothing is sent to us.'));
     return wrap;
   }
+  // The Period Tracker: many women track their period to plan their family or to know when it comes, not to conceive,
+  // so the card under the result is a reminder for everyone. The weekly email for women trying for a baby sits behind a link.
+  function remindCard(cfg) {
+    style();
+    var c = mk('div', 'card wgc-card'); c.setAttribute('data-wgc', 'remind');
+    c.appendChild(mk('h3', '', 'Remind me 2 days before my next period'));
+    c.appendChild(mk('p', 'muted', 'Your phone adds your next three periods to its calendar, each with a reminder 2 days before.'));
+    c.appendChild(calButton(true));
+    var token = 'stage_weekly:' + cfg[0];
+    if (!joined(token)) {
+      var more = mk('p', 'wgc-more'), b = mk('button', 'link', 'Trying for a baby? Get the weekly email'); b.type = 'button'; b.setAttribute('data-wgc-more', '1');
+      b.addEventListener('click', function () {
+        var box = mk('div', 'wgc-weekly'); box.setAttribute('data-wgc', 'weekly');
+        box.appendChild(mk('h3', '', cfg[2])); box.appendChild(mk('p', 'muted', cfg[3]));
+        box.appendChild(form({ list: 'stage_weekly', source: cfg[1], stage: cfg[0], token: token, button: 'Send me the weekly email', done: 'Thank you. Check your email to finish.' }));
+        box.appendChild(mk('p', 'wgc-note', cfg[4]));
+        more.replaceWith(box);
+        var em = box.querySelector('input[type=email]'); if (em) em.focus();
+      });
+      more.appendChild(b); c.appendChild(more);
+    }
+    return c;
+  }
   function resultCards() {
     var cfg = WEEKLY[bare]; if (!cfg || quiet()) return;
-    var res = d.getElementById('res'), isCycle = /period-tracker|ovulation-calculator/.test(bare);
+    var res = d.getElementById('res'), isCycle = /period-tracker|ovulation-calculator/.test(bare), isPeriod = /period-tracker/.test(bare);
     function sync() {
+      if (isPeriod) {
+        var rc = d.querySelector('[data-wgc="remind"]'), shown = res && res.classList.contains('show');
+        if (!shown) { if (rc) rc.remove(); return; }
+        if (!rc && res) res.parentNode.insertBefore(remindCard(cfg), res.nextSibling);
+        return;
+      }
       var card = d.querySelector('[data-wgc="weekly"]'), cal = d.querySelector('.wgc-cal');
       var on = res ? res.classList.contains('show') : !!(w.WGStage && w.WGStage.parenting && w.WGStage.parenting.read());
       if (!on) { if (card) card.remove(); if (cal) cal.remove(); return; }

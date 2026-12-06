@@ -10,7 +10,7 @@
  *                   lapsed member             the keep card
  *   #appProgram   a member's compact "continue reading" row, or a buyer-and-member's second program line
  *   #appToday     the streak row (wg-streak.js), under the main action, never an offer
- *   #appSave      "Save your tools on any phone" for a woman who has used the app but left no email
+ *   #appSave      "Keep your progress on any phone" for a woman who has used the app but left no email
  *   #appCommunity the private group row for a buyer
  *   #appFirst     "See every way to earn months" for a member
  * No price is shown on the app home. Everything goes in with textContent.
@@ -70,11 +70,11 @@
 
     if (col === 'V') {
       var stage = N.stage(), f = stage ? N.offer(stage) : null;
-      say(name === 'known' ? 'We have your email. Your tools are here on any phone you sign in on.' : name === 'engaged' ? 'Your saved tools are here.' : stage ? 'You can change your stage any time.' : 'Pick your stage to see your card for today.');
+      say(name === 'known' ? 'We have your email. Your streak and reading place come back on any phone you sign in on.' : name === 'engaged' ? 'Your saved tools are here.' : stage ? 'You can change your stage any time.' : 'Pick your stage to see your card for today.');
       if (f && f.kind !== 'none') { var c = N.card(f, { surface: 'app-home' }); if (c) show(main, c, N.actionOf(f)); }
       if (name === 'engaged' && !S.signedIn && w.WGAccountUI && save) {
         var det = mk('details', 'wgh-save'); var sm = mk('summary');
-        var tx = mk('span'); tx.appendChild(mk('b', '', 'Save your tools on any phone')); tx.appendChild(mk('small', '', 'Add your name and your email.')); sm.appendChild(tx); det.appendChild(sm);
+        var tx = mk('span'); tx.appendChild(mk('b', '', 'Keep your progress on any phone')); tx.appendChild(mk('small', '', 'Add your name and your email.')); sm.appendChild(tx); det.appendChild(sm);
         var host = mk('div'); det.appendChild(host);
         det.addEventListener('toggle', function () { if (det.open && !host.firstChild) w.WGAccountUI.capture(host); });
         show(save, det);

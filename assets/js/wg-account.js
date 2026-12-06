@@ -5,7 +5,7 @@
  *   wg_acct_skip_v1  "1" once she skips "Make the app yours", so it never asks again
  *   wg:notify-optin  dispatched on document when she taps "Allow notifications instead". This file renders nothing for it; the
  *                    notification build listens for it.
- * capture(host) draws the same flow inline as "Save your tools on any phone", the app's only ask for her name, always with her email.
+ * capture(host) draws the same flow inline as "Keep your progress on any phone", the app's only ask for her name, always with her email.
  * Events: account_created (a plain account was made from the first-open sheet or the capture card), with the surface only.
  */
 (function (w, d) {
@@ -24,7 +24,7 @@
     var t = host.querySelector('.ab-title'), s = host.querySelector('.ab-sub');
     if (WGAccess.signedIn()) {
       t.textContent = 'Signed in as ' + (WGAccess.email() || 'your account');
-      s.textContent = 'View your programs, name and progress, or sign out';
+      s.textContent = 'Change your name, or sign out of this phone';
       host.setAttribute('href', '#account');
     } else {
       t.textContent = 'Sign in to your programs';
@@ -71,7 +71,7 @@
   }
 
   // The account flow, used twice: the "Make the app yours" sheet on the first open of the installed app, and the inline
-  // "Save your tools on any phone" card on the app home. A plain account with no program: first name and email, then the 6-digit
+  // "Keep your progress on any phone" card on the app home. A plain account with no program: first name and email, then the 6-digit
   // code. cfg = { title, lead, btn, extras (sheet only), onSkip, surface, doneTitle, doneBody, onDone }.
   function flow(inn, cfg) {
     var email = '';
@@ -146,21 +146,21 @@
   // "Make the app yours": the first open of the installed app, in a sheet.
   function makeItYours() {
     var o = sheet(function (inn) {
-      flow(inn, { title: 'Make the app yours', lead: 'Save your streak, tools and reading place to your account. They will come back when you sign in on a new phone.', btn: 'Save my progress', extras: true,
-        onSkip: function () { set(SKIP, '1'); close(); }, surface: 'app_first_open', doneTitle: 'You are in', doneBody: 'Your account now has your name, streak, saved tools and reading place. They will appear on any phone you sign in on.' });
+      flow(inn, { title: 'Make the app yours', lead: 'Save your name, streak and reading place to your account. They come back when you sign in on a new phone.', btn: 'Save my progress', extras: true,
+        onSkip: function () { set(SKIP, '1'); close(); }, surface: 'app_first_open', doneTitle: 'You are in', doneBody: 'Your account now keeps your name, streak and reading place, and they come back on any phone you sign in on. What you type into tools stays on this phone.' });
     });
     o._dismiss = function () { set(SKIP, '1'); close(); };
   }
-  // "Save your tools on any phone": the one place the app asks for her name, always together with her email. Drawn inline on the app home.
+  // "Keep your progress on any phone": the one place the app asks for her name, always together with her email. Drawn inline on the app home.
   function capture(host) {
     if (!host.querySelector('.wga-inline')) {
       var st = d.getElementById('wga-css');
       if (!st) { st = el('style'); st.id = 'wga-css'; st.textContent = '.wga-inline{text-align:left}.wga-inline label{display:block;margin:10px 0 4px;font-weight:800}.wga-inline input{width:100%;box-sizing:border-box;padding:12px 14px;font:inherit;border:2px solid var(--ink,#33322A);border-radius:12px;background:#fff}.wga-inline .btn{display:flex;width:100%;justify-content:center;box-sizing:border-box;margin:14px 0 0}.wga-inline h3{margin:0 0 6px}.wga-inline .err{color:#9b2c1d;font-weight:800;margin:8px 0 0}.wga-inline .small,.wga-inline .center{font-size:.86rem}.wga-inline .link{background:none;border:0;padding:6px 0;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}'; d.head.appendChild(st); }
       var card = el('section', 'card f1k-app wga-inline'); card.setAttribute('data-wga', 'capture');
-      card.appendChild(el('p', 'eyebrow', 'Keep your results'));
+      card.appendChild(el('p', 'eyebrow', 'Keep your progress'));
       var inn = el('div'); card.appendChild(inn);
-      flow(inn, { title: 'Save your tools on any phone', lead: 'Add your name and your email, and your saved tools come with you.', btn: 'Save my tools', focus: false, surface: 'app_home_capture',
-        doneTitle: 'You are in', doneBody: 'Your saved tools now come with you. They will appear on any phone you sign in on.' });
+      flow(inn, { title: 'Keep your progress on any phone', lead: 'Add your name and email. Your streak and reading place come back on any phone you sign in on.', btn: 'Save my progress', focus: false, surface: 'app_home_capture',
+        doneTitle: 'You are in', doneBody: 'Your streak and reading place now come back on any phone you sign in on. What you type into tools stays on this phone, so save a backup under Back up or restore before you change phones.' });
       host.appendChild(card);
     }
   }

@@ -157,7 +157,7 @@
       a.appendChild(img); a.appendChild(document.createTextNode(p.name)); li.appendChild(a); ul.appendChild(li);
     });
     var plain = !list.length;
-    document.getElementById("doneLead").textContent = plain ? "Your account saves your name, streak, saved tools and finished games. They follow you to any phone you sign in on."
+    document.getElementById("doneLead").textContent = plain ? "Your account keeps your name, streak and reading place, and they come back on any phone you sign in on. What you type into tools stays on this phone."
       : "This phone now has your programs. You stay signed in while you keep using it.";
     document.getElementById("doneNote").hidden = plain;
     document.getElementById("doneApp").hidden = !plain;

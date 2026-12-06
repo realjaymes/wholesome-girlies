@@ -29,7 +29,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/styles.css?v=20261110a">
+<link rel="stylesheet" href="/assets/css/styles.css?v=20261207a">
 <link rel="stylesheet" href="/assets/css/wg-arrows.css?v=20261010b">
 <link rel="stylesheet" href="/assets/css/wg-program-home.css?v=20261110c">
 <link rel="stylesheet" href="/assets/css/wg-first1000.css?v=20261110a">
@@ -226,8 +226,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <form class="app-btns" id="appNameForm" autocomplete="off"><input type="text" id="appNameInput" class="app-name" aria-label="Your first name" placeholder="e.g. Ada" maxlength="30" autocapitalize="words" autocorrect="off" spellcheck="false">
         <button type="submit" class="btn btn-primary">Save</button></form>
       <div class="app-btns"><button type="button" class="btn btn-ghost app-rm" id="appNameRemove" hidden>Remove my name</button></div></div>
-      <p class="muted" id="appBackupVisitor" style="margin-top:14px">Your entries live on this phone only. We never see them. A backup file keeps them safe if you change phones or clear your saved data.</p>
-      <p class="muted" id="appBackupAcct" style="margin-top:14px" hidden>Your name, programs and progress come back when you sign in on a new phone. Your tool entries live on this phone only. We never see them. A backup file keeps them safe if you change phones or clear your saved data.</p>
+      <p class="muted" id="appBackupVisitor" style="margin-top:14px">Your entries live on this phone only, and we never see them. A backup file keeps them safe if you change phones or clear your saved data. To keep your streak and reading place on any phone too, sign in with your email.</p>
+      <p class="muted" id="appBackupAcct" style="margin-top:14px" hidden>Your name, programs, streak and reading place come back when you sign in on a new phone. What you type into tools lives on this phone only, and we never see it. A backup file takes it to a new phone, or keeps it safe if you clear your saved data.</p>
       <div class="app-btns"><button type="button" class="btn btn-primary" id="appBackup">Save a backup</button>
         <label class="btn btn-ghost">Restore a backup<input type="file" id="appRestore" accept="application/json,.json" hidden></label></div>
     </details>
@@ -393,7 +393,7 @@ function appActivity(saved){
   return { score: score, last: last, order: order };
 }
 // Her name (wg_name_v1, see wg-app.js). The greeting adds it after the title. The app asks for it nowhere on this page: the only ask
-// is "Save your tools on any phone", which takes the name with her email. A name already saved stays and shows; the edit field and
+// is "Keep your progress on any phone", which takes the name with her email. A name already saved stays and shows; the edit field and
 // Remove sit under "Back up or restore". Everything goes in with textContent or .value.
 var APP_TITLE = 'Welcome back';
 function appNameUi(){
@@ -490,15 +490,15 @@ document.addEventListener('DOMContentLoaded', function(){
 <script defer src="/assets/js/wg-program-home.js?v=20261110c"></script>
 <script defer src="/assets/js/wg-random-game.js?v=20261113a"></script>
 <script defer src="/assets/js/wg-access.js?v=20261206a"></script>
-<script defer src="/assets/js/wg-account.js?v=20261110a"></script>
+<script defer src="/assets/js/wg-account.js?v=20261207a"></script>
 <script defer src="/assets/js/wg-first1000.js?v=20261110a"></script>
 <script defer src="/assets/js/wg-member-step.js?v=20261106a"></script>
-<script defer src="/assets/js/wg-app-home.js?v=20261110b"></script>
+<script defer src="/assets/js/wg-app-home.js?v=20261207a"></script>
 <script defer src="/assets/js/wg-next.js?v=20261110f"></script>
 <script defer src="/assets/js/wg-arrows.js?v=20261010b"></script>
-<script defer src="/assets/js/wg-app.js?v=20261110b"></script>
+<script defer src="/assets/js/wg-app.js?v=20261207a"></script>
 <script defer src="/assets/js/wg-ideas.js?v=20261110a"></script>
 <script defer src="/assets/js/wg-streak.js?v=20261121a"></script>
-<script defer src="/assets/js/wg-capture.js?v=20261126a"></script>
+<script defer src="/assets/js/wg-capture.js?v=20261207a"></script>
 </body>
 </html>

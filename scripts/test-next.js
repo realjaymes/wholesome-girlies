@@ -191,7 +191,7 @@ async function look(page) {
       const f = await t.page.$$eval('.wga-inline input', (i) => i.map((x) => x.type));
       ok('the capture asks for a first name together with her email', f.join() === 'text,email', f.join());
       const tx = await text(t.page, '.wga-inline');
-      ok('the capture says "Save your tools on any phone"', /Save your tools on any phone/.test(tx), tx.slice(0, 80)); await t.close();
+      ok('the capture says "Keep your progress on any phone"', /Keep your progress on any phone/.test(tx), tx.slice(0, 80)); await t.close();
       t = await open(Object.assign({}, STATES.engaged, { wg_name_v1: { v: 1, name: 'Ada', asked: true } }), '/app/', { block: true, pre: PRE, wait: 1500 });
       ok('a name already saved still shows', /Ada/.test(await text(t.page, '#appTitle')), await text(t.page, '#appTitle')); await t.close();
     }

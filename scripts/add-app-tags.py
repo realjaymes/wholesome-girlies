@@ -18,10 +18,11 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-APP_JS_VERSION = "20261110b"
+APP_JS_VERSION = "20261207a"
 IDEAS_JS_VERSION = "20261110a"
 NEXT_JS_VERSION = "20261110f"  # wg-next.js, the rule book
-STREAK_JS_VERSION = "20261121a"  # wg-streak.js and wg-capture.js
+STREAK_JS_VERSION = "20261121a"  # wg-streak.js
+CAPTURE_JS_VERSION = "20261207a"  # wg-capture.js
 HEAD = ('<link rel="manifest" href="/manifest.webmanifest">\n'
         '<meta name="theme-color" content="#6E7A3F">\n'
         '<meta name="apple-mobile-web-app-title" content="Girlies">')
@@ -32,7 +33,7 @@ SCRIPT = (f'<script defer src="/assets/js/wg-next.js?v={NEXT_JS_VERSION}"></scri
           f'<script defer src="/assets/js/wg-app.js?v={APP_JS_VERSION}"></script>\n'
           f'<script defer src="/assets/js/wg-ideas.js?v={IDEAS_JS_VERSION}"></script>\n'
           f'<script defer src="/assets/js/wg-streak.js?v={STREAK_JS_VERSION}"></script>\n'
-          f'<script defer src="/assets/js/wg-capture.js?v={STREAK_JS_VERSION}"></script>')
+          f'<script defer src="/assets/js/wg-capture.js?v={CAPTURE_JS_VERSION}"></script>')
 SKIP = {"branding-options.html", "logo-options.html"}
 
 changed = 0

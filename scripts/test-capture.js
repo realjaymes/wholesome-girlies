@@ -53,23 +53,34 @@ const cap = async (page) => (await page.evaluate(() => window.dataLayer.filter((
     ok('a list she joined does not show its card again', !(await has(t.page, '[data-wgc="weekly"]')));
     await t.close();
 
-    // 2. the cycle tools: calendar button above the weekly card, and the file stays on the phone
+    // 2. the cycle tools. The Period Tracker shows a reminder card for everyone, with the weekly email behind a link;
+    // the Ovulation Calculator keeps the calendar button above the weekly card. Either way the file stays on the phone.
     for (const tool of ['/fertility/tools/period-tracker', '/fertility/tools/ovulation-calculator']) {
+      const period = /period-tracker/.test(tool), want = period ? 3 : 5;
       const lmp = plus(-10); SEEDED.push(lmp);
       t = await open({ wg_stage_fertility_v1: { v: 1, lmp, cycle: 28, starts: [] } }, tool, { ua: ANDROID, wait: 1500 });
       await t.page.evaluate(() => { window.__blob = null; URL.createObjectURL = (bl) => { window.__blob = bl; return 'blob:test'; }; HTMLAnchorElement.prototype.click = function () { window.__clicked = this.download; }; });
-      ok(tool + ': Add to my calendar is a ghost button in the result', await has(t.page, '#res .wgc-cal .btn-ghost[data-wgc-cal]'));
-      const order = await t.page.evaluate(() => { const c = document.querySelector('.wgc-cal'), w = document.querySelector('[data-wgc="weekly"]'); return !!(c && w && (c.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING)); });
-      ok(tool + ': the button sits above the weekly email card', order);
-      ok(tool + ': the weekly card is for fertility', /Trying for a baby, one email a week/.test(await text(t.page, '[data-wgc="weekly"]')));
+      if (period) {
+        const rc = await text(t.page, '[data-wgc="remind"]');
+        ok(tool + ': the reminder card shows under the result', /Remind me 2 days before my next period/.test(rc) && await has(t.page, '[data-wgc="remind"] .wgc-cal [data-wgc-cal]'), rc.slice(0, 120));
+        ok(tool + ': the card does not assume she is trying for a baby', !/Trying for a baby, one email a week/.test(rc) && !(await has(t.page, '[data-wgc="weekly"]')));
+        ok(tool + ': the weekly email sits behind a link', /Trying for a baby\? Get the weekly email/.test(rc));
+        await t.page.$eval('[data-wgc-more]', (e) => e.click()); await wait(200);
+        ok(tool + ': the link opens the fertility weekly form with its consent line', /Trying for a baby, one email a week/.test(await text(t.page, '[data-wgc="weekly"]')) && await has(t.page, '[data-wgc="weekly"] input[type=checkbox]'));
+      } else {
+        ok(tool + ': Add to my calendar is a ghost button in the result', await has(t.page, '#res .wgc-cal .btn-ghost[data-wgc-cal]'));
+        const order = await t.page.evaluate(() => { const c = document.querySelector('.wgc-cal'), w = document.querySelector('[data-wgc="weekly"]'); return !!(c && w && (c.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING)); });
+        ok(tool + ': the button sits above the weekly email card', order);
+        ok(tool + ': the weekly card is for fertility', /Trying for a baby, one email a week/.test(await text(t.page, '[data-wgc="weekly"]')));
+      }
       const before = (await reqs(t.page)).length;
       await t.page.$eval('[data-wgc-cal]', (e) => e.click()); await wait(400);
       const file = await t.page.evaluate(async () => window.__blob ? await window.__blob.text() : '');
       const events = (file.match(/BEGIN:VEVENT/g) || []).length;
-      ok(tool + ': the file has three periods, the window and the likely day', events === 5, 'events ' + events);
-      ok(tool + ': every event has a reminder 2 days before', (file.match(/TRIGGER:-P2D/g) || []).length === 5);
+      ok(tool + (period ? ': the file has her next three periods only' : ': the file has three periods, the window and the likely day'), events === want, 'events ' + events);
+      ok(tool + ': every event has a reminder 2 days before', (file.match(/TRIGGER:-P2D/g) || []).length === want);
       const summaries = (file.match(/^SUMMARY:.*$/gm) || []);
-      ok(tool + ': titles stay discreet', summaries.length === 5 && summaries.every((s) => /^SUMMARY:Girlies (reminder|: window)$/.test(s.replace('Girlies:', 'Girlies :'))) && !/SUMMARY:.*(period|ovulat|fertil)/i.test(file), summaries.join('|'));
+      ok(tool + ': titles stay discreet', summaries.length === want && summaries.every((s) => /^SUMMARY:Girlies (reminder|: window)$/.test(s.replace('Girlies:', 'Girlies :'))) && !/SUMMARY:.*(period|ovulat|fertil)/i.test(file), summaries.join('|'));
       ok(tool + ': all-day events and the estimate line', /DTSTART;VALUE=DATE:\d{8}/.test(file) && /Estimate only\. Educational\\, not medical advice\./.test(file.replace(/\r\n /g, '')));
       ok(tool + ': a link back to the tool in the description', /https:\/\/wholesomegirlies\.xyz\/fertility\/tools\//.test(file.replace(/\r\n /g, '')));
       ok(tool + ': the click sent nothing anywhere', (await reqs(t.page)).length === before, 'requests ' + (await reqs(t.page)).length);
