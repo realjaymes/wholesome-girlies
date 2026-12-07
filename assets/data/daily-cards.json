@@ -774,5 +774,12 @@
     }
    ]
   }
- }
+ },
+ "reports": [
+  {
+   "p": "/insights/who-answers-nigerian-womens-health-searches/",
+   "name": "Who answers Nigerian women's health searches",
+   "t": "We studied 2,370 Google Nigeria results to see whose advice appears when Nigerian women search about their health."
+  }
+ ]
 }

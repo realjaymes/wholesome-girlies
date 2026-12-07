@@ -7,7 +7,8 @@
  *   wg_streak_v1      {"v":1,"count":0,"best":0,"last_day":"YYYY-MM-DD","rest_used_week":"YYYY-Www"|null,"milestones":[3,7]}
  *                     The contract shape (Growth Build Contract). Only these fields ever leave the phone, and only for a signed-in woman.
  *   wg_streak_ui_v1   This phone's own notes: her first streak day, the last 14 days, the rest day used, the day the toast showed,
- *                     a milestone waiting to be shown, the stage she picked. Never sent anywhere.
+ *                     a milestone waiting to be shown, the stage she picked, the stage she chose on the First 100 card (chose,
+ *                     which outranks her dates) and the pages she opened from today's card (seen). Never sent anywhere.
  * One missed day per ISO week is covered by the rest day. Milestones are 3, 7, 14 and 30 days.
  * Who she is decides what the streak offers: a free woman (no program) keeps it with the card, a tool or a game; a First 1,000
  * member and a buyer also count a lesson; only a member earns months. A buyer's milestone shows her lesson progress, and a woman
@@ -27,7 +28,8 @@
     if (/^(localhost|127\.0\.0\.1)$/.test(w.location.hostname)) { var po = w.localStorage.getItem('wg_pay_api'); if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(po || '')) PAY = po; }
   } catch (e) {}
   var KEY = 'wg_streak_v1', UIK = 'wg_streak_ui_v1', MILES = [3, 7, 14, 30], DAY = 864e5;
-  var DATA_V = '20261106a';
+  var STAGE_KEYS = ['relationships', 'fertility', 'pregnancy', 'postpartum', 'parenting'];
+  var DATA_V = '20261207a';
   var path = w.location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
   var onApp = /^\/app\/?$/.test(path);
   var QUIET_RX = /mind-check-in|the-wait-check-in|warning-signs|loss|miscarriage|stillbirth|when-to-take-your-baby-to-hospital/;
@@ -71,7 +73,8 @@
   function readU() {
     var o = jr(UIK) || {};
     return { v: 1, first: parse(o.first) ? o.first : '', days: Array.isArray(o.days) ? o.days.filter(parse).slice(-14) : [], rest: parse(o.rest) ? o.rest : '',
-      toast: o.toast || '', pending: +o.pending || 0, ended: +o.ended || 0, rule: o.rule || '', stage: o.stage || '', steps: o.steps || {}, ends: o.ends || '', cur: o.cur || '', pref: o.pref === 'relationships' || o.pref === 'motherhood' ? o.pref : '' };
+      toast: o.toast || '', pending: +o.pending || 0, ended: +o.ended || 0, rule: o.rule || '', stage: o.stage || '', steps: o.steps || {}, ends: o.ends || '', cur: o.cur || '', pref: o.pref === 'relationships' || o.pref === 'motherhood' ? o.pref : '',
+      chose: STAGE_KEYS.indexOf(o.chose) > -1 ? o.chose : '', seen: Array.isArray(o.seen) ? o.seen.filter(function (x) { return typeof x === 'string' && x.charAt(0) === '/'; }).slice(-80) : [] };
   }
   function writeU(u) { return lset(UIK, JSON.stringify(u)); }
 
@@ -285,10 +288,45 @@
   }
 
   // ── today's card ────────────────────────────────────────────────────────
+  // Today's card is a discovery card (James's pick, option A of three, 7 December 2026). Each day it is one of four kinds in turn,
+  // counted from her first streak day: her stage card for the day (a guide or a tool, from daily-cards.json), a game of her stage,
+  // a tool of her stage, then a research report. Each kind gives the first one she has not opened (finished games in wg_played_v1,
+  // saved tools, and pages she opened from this card in u.seen), and a kind with nothing left unopened drops out of the turn.
+  // Fertility gets no game (fertility stays game-free), and a warning card ("w":1) always shows on its own day. The private
+  // check-ins are never offered. Chosen on her phone; nothing is sent.
+  var KIND_BTN = { guide: 'Read today’s guide', tool: 'Open today’s tool', game: 'Play today’s game', report: 'Read today’s report' };
+  var KIND_TAG = { game: 'Game', tool: 'Tool', report: 'Research report' };
+  function seenSet() {
+    var u = readU(), seen = (u.seen || []).slice(), pl = jr('wg_played_v1') || {};
+    Object.keys(pl).forEach(function (k) { seen.push(k); });
+    try { if (w.WGApp && w.APP_TOOLS) { var keys = w.WGApp.savedKeys(); w.APP_TOOLS.forEach(function (t) { if (w.appHas(keys, t[0])) seen.push(t[1]); }); } } catch (e) {}
+    return seen.map(function (p) { return String(p).replace(/\/$/, ''); });
+  }
+  function discover(res, stage, data) {
+    if (!res || !res.card) return res;
+    var base = res.card, kinds = [{ kind: /\/guides\//.test(base.p) ? 'guide' : 'tool', label: res.label, card: base, edu: true }];
+    if (base.w) return kinds[0];
+    var seen = seenSet(), fresh = function (p) { return seen.indexOf(String(p).replace(/\/$/, '')) < 0; };
+    var day = Math.max(0, between(now(), parse(readU().first) || now()));
+    if (stage !== 'fertility') {
+      var g = (data.games || []).filter(function (x) { return x.stage === stage && fresh(x.path); });
+      if (g.length) { var gx = g[day % g.length]; kinds.push({ kind: 'game', card: { t: gx.line, p: gx.path, l: 'Play ' + gx.name } }); }
+    }
+    var AD = w.APP_DATA, tl = AD && AD.stages && AD.stages[stage] ? AD.stages[stage].filter(function (p) { return p !== base.p && !/check-in/.test(p) && AD.tools[p] && fresh(p); }) : [];
+    if (tl.length) { var tp = tl[day % tl.length]; kinds.push({ kind: 'tool', edu: true, card: { t: AD.tools[tp][1], p: tp, l: 'Open the ' + AD.tools[tp][0] } }); }
+    var rp = (data.reports || []).filter(function (x) { return fresh(x.p); });
+    if (rp.length) kinds.push({ kind: 'report', card: { t: rp[0].t, p: rp[0].p, l: 'Read the study' } });
+    var k = kinds[day % kinds.length];
+    if (!k.label) k.label = res.label + ' · ' + KIND_TAG[k.kind];
+    return k;
+  }
   var cards = null;
   function loadCards() {
     if (cards) return cards;
-    cards = w.fetch ? w.fetch('/assets/data/daily-cards.json?v=' + DATA_V).then(function (r) { return r.json(); }).then(function (j) { return j && j.stages ? j : null; }).catch(function () { return null; }) : Promise.resolve(null);
+    if (!w.fetch) return (cards = Promise.resolve(null));
+    var games = w.fetch('/assets/data/games.json?v=' + DATA_V).then(function (r) { return r.json(); }).then(function (j) { return j && j.games ? j.games : []; }).catch(function () { return []; });
+    cards = Promise.all([w.fetch('/assets/data/daily-cards.json?v=' + DATA_V).then(function (r) { return r.json(); }).then(function (j) { return j && j.stages ? j : null; }).catch(function () { return null; }), games])
+      .then(function (x) { if (x[0]) x[0].games = x[1]; return x[0]; });
     return cards;
   }
   function byN(list, n) { for (var i = 0; i < list.length; i++) if (list[i].n === n) return list[i]; return list[list.length - 1]; }
@@ -377,6 +415,7 @@
     wh.entries.forEach(function (e) { if (stages.indexOf(e.stage) < 0) stages.push(e.stage); });
     if (!stages.length) { // free: the stage with the most activity, else the one she picked
       var o = activityOrder().order;
+      if (u.chose && STAGE_KEYS.indexOf(u.chose) > -1) return { wh: wh, stage: u.chose, canSwitch: false, mode: '' }; // she changed it on the offer card
       return { wh: wh, stage: o.length ? o[0] : u.stage || '', canSwitch: false, mode: '' };
     }
     var mom = stages.filter(function (s) { return MOTHER.indexOf(s) > -1; }), rel = stages.indexOf('relationships') > -1;
@@ -462,7 +501,7 @@
     if (!u.rule) { u.rule = t; writeU(u); }
     loadCards().then(function (data) {
       b.innerHTML = ''; b.hidden = false;
-      var pl = plan(), stage = pl.stage, res = data && stage ? cardFor(stage, data) : null;
+      var pl = plan(), stage = pl.stage, res = data && stage ? discover(cardFor(stage, data), stage, data) : null;
       curPlan = pl;
       if (pl.wh.entries.length && stage && u.cur !== stage) { var uc = readU(); uc.cur = stage; writeU(uc); }
       if (blocked) {
@@ -522,19 +561,20 @@
   var CARD_PAUSE = 1500;
   function todayCard(res, doneToday) {
     var f = d.createDocumentFragment(), c = res.card || { t: res.need.text, p: res.need.p, l: res.need.l }, open = !!res.card && doneToday;
-    var slot = mk('p', 'wgs-cardbtn'), btn = mk('button', 'btn btn-ghost', 'Read today’s card'); btn.type = 'button'; slot.appendChild(btn);
+    var slot = mk('p', 'wgs-cardbtn'), btn = mk('button', 'btn btn-ghost', res.card && res.kind ? KIND_BTN[res.kind] : 'Read today’s card'); btn.type = 'button'; slot.appendChild(btn);
     // The whole card is the link, like Spin's game card. Tapped during the pause or after a failed open, it opens the card's
     // page straight away through openCard, so that page still marks the day; once the day is marked it is a plain link.
     var card = mk('a', 'wgs-reveal'); card.href = c.p; card.setAttribute('data-wgs', 'today-card'); card.setAttribute('aria-live', 'polite');
     card.appendChild(mk('span', 'wgs-tag', res.card ? res.label : 'Today'));
     card.appendChild(mk('span', 'wgs-line', c.t));
     var go = mk('span', 'wgs-go', c.l + ' →'); card.appendChild(go);
-    if (res.card) card.appendChild(mk('span', 'wgs-src', 'Educational, not medical advice.'));
+    if (res.card && res.edu !== false && (res.edu || !res.kind)) card.appendChild(mk('span', 'wgs-src', 'Educational, not medical advice.'));
     slot.hidden = open; card.hidden = !open;
     var timer = 0, armed = false;
     function now1() { clearTimeout(timer); openCard(go, c.p, card, !!res.card, c.l); }
     card.addEventListener('click', function (e) { if (armed) { e.preventDefault(); now1(); } });
     btn.addEventListener('click', function () {
+      if (res.card) { var us = readU(), sn = us.seen || []; if (sn.indexOf(c.p) < 0) { sn.push(c.p); us.seen = sn.slice(-80); writeU(us); } }
       slot.hidden = true; card.hidden = false; card.className = 'wgs-reveal in'; armed = true;
       go.setAttribute('aria-busy', 'true'); go.textContent = 'Opening ' + c.l.replace(/^(Open|Read) (the )?/, '') + '…';
       timer = setTimeout(now1, CARD_PAUSE);

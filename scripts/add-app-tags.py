@@ -20,8 +20,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 APP_JS_VERSION = "20261207a"
 IDEAS_JS_VERSION = "20261110a"
-NEXT_JS_VERSION = "20261110f"  # wg-next.js, the rule book
-STREAK_JS_VERSION = "20261121a"  # wg-streak.js
+NEXT_JS_VERSION = "20261207a"  # wg-next.js, the rule book
+STREAK_JS_VERSION = "20261207a"  # wg-streak.js
 CAPTURE_JS_VERSION = "20261207a"  # wg-capture.js
 HEAD = ('<link rel="manifest" href="/manifest.webmanifest">\n'
         '<meta name="theme-color" content="#6E7A3F">\n'

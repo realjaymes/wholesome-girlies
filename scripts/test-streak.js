@@ -155,7 +155,7 @@ const OPEN = { '/first1000/status': { ok: true, taken: 8, cap: 100, left: 92, op
   ok('the card carries the source line', /Educational, not medical advice\./.test(b));
   ok('the strip has seven circles', (await t.page.$$('.wgs-dots i')).length === 7);
   // One outlined button; the card waits behind it, and Spin is a text link under it, so the main action keeps the one filled button.
-  ok('Read today’s card is an outlined button', (await tc(t.page, '#appToday .wgs-cardbtn button.btn-ghost')) === 'Read today’s card');
+  ok('today’s card button is outlined and names the kind', /^(Read today’s (card|guide|report)|Open today’s tool|Play today’s game)$/.test(await tc(t.page, '#appToday .wgs-cardbtn button.btn-ghost')), await tc(t.page, '#appToday .wgs-cardbtn button.btn-ghost'));
   ok('the card is closed until she taps', await t.page.$eval('#appToday [data-wgs="today-card"]', (e) => e.hidden));
   ok('Spin for a game is a text link on the app home', await has(t.page, '#appSpin .rg-link') && !(await has(t.page, '#appSpin .btn')));
   await t.page.screenshot({ path: (process.env.WG_SHOTS || '/tmp') + '/streak-day6.png' }).catch(() => {});
@@ -213,6 +213,28 @@ const OPEN = { '/first1000/status': { ok: true, taken: 8, cap: 100, left: 92, op
   t = await open({ wg_streak_ui_v1: { v: 1, rule: plus(-3), days: [] } }, '/app/?preview=installed', { wait: 1500 });
   ok('no stage yet: she picks one', /Which stage are you in\?/.test(await tc(t.page, '#appToday')));
   await t.close();
+
+  // today's card is a discovery card: guide or tool from her stage, then a game, a tool and the report, one kind a day
+  const P = { wg_acct_skip_v1: '1', wg_stage_pregnancy_v1: { v: 1, due: plus(120) }, wg_stage_check_v1: { v: 1, due: plus(120) } };
+  const kindOf = async (pg) => ({ btn: await tc(pg, '#appToday .wgs-cardbtn button'), href: await pg.$eval('#appToday a[data-wgs="today-card"]', (e) => e.getAttribute('href')) });
+  const seenKinds = [];
+  for (let n = 0; n < 4; n++) {
+    t = await open(Object.assign({ wg_streak_ui_v1: { v: 1, rule: plus(-n), first: plus(-n), days: [] } }, P), '/app/?preview=installed', { wait: 1500 });
+    seenKinds.push(await kindOf(t.page)); await t.close();
+  }
+  ok('discovery: day 0 is the stage card', /^\/pregnancy\/guides\//.test(seenKinds[0].href) || /^\/pregnancy\/tools\//.test(seenKinds[0].href), JSON.stringify(seenKinds[0]));
+  ok('discovery: day 1 is a pregnancy game', seenKinds[1].btn === 'Play today’s game' && /^\/pregnancy\/tools\//.test(seenKinds[1].href), JSON.stringify(seenKinds[1]));
+  ok('discovery: day 2 is a pregnancy tool', seenKinds[2].btn === 'Open today’s tool' && /^\/pregnancy\/tools\//.test(seenKinds[2].href), JSON.stringify(seenKinds[2]));
+  ok('discovery: day 3 is the research report', seenKinds[3].btn === 'Read today’s report' && /^\/insights\//.test(seenKinds[3].href), JSON.stringify(seenKinds[3]));
+  t = await open(Object.assign({ wg_streak_ui_v1: { v: 1, rule: plus(-3), first: plus(-3), days: [], seen: ['/insights/who-answers-nigerian-womens-health-searches/'] } }, P), '/app/?preview=installed', { wait: 1500 });
+  ok('discovery: an opened report drops out of the turn', !/^\/insights\//.test((await kindOf(t.page)).href));
+  await t.close();
+  const fert = [];
+  for (let n = 0; n < 4; n++) {
+    t = await open({ wg_acct_skip_v1: '1', wg_streak_ui_v1: { v: 1, rule: plus(-n), first: plus(-n), days: [] }, wg_stage_fertility_v1: { v: 1, lmp: plus(-10), cycle: 28, starts: [] } }, '/app/?preview=installed', { wait: 1500 });
+    fert.push((await kindOf(t.page)).btn); await t.close();
+  }
+  ok('discovery: fertility never gets a game', fert.every((b) => b !== 'Play today’s game'), fert.join(', '));
 
   // the consent guard: remembering off
   t = await open({}, '/app/?preview=installed', { wait: 1200 });

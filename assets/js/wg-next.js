@@ -188,6 +188,8 @@
     return stage;
   }
   function pickedStage() { var u = jr('wg_streak_ui_v1') || {}; return STAGES.indexOf(u.stage) > -1 ? u.stage : ''; }
+  // The stage she chose with "Not your stage? Change it" on the First 100 card. It outranks her dates and her activity.
+  function chosenStage() { var u = jr('wg_streak_ui_v1') || {}; return STAGES.indexOf(u.chose) > -1 ? u.chose : ''; }
   function curStage() { var u = jr('wg_streak_ui_v1') || {}; return STAGES.indexOf(u.cur) > -1 ? u.cur : ''; }
   function activityStage() {
     try {
@@ -201,6 +203,7 @@
   // A page about one stage tells us the stage; otherwise her dates, her activity, the last answer, or the stage she picked.
   var PAGE_STAGE = (/^\/(relationships|fertility|pregnancy|postpartum|parenting)(\/|$)/.exec(path) || [])[1] || '';
   function stage() {
+    var c = chosenStage(); if (c) return c;
     var s = dateStage(null) || activityStage() || curStage() || pickedStage();
     return s ? moved(s) : '';
   }
@@ -323,6 +326,8 @@
       '.wgn-in h3{font-size:1.05rem!important}' +
       '.wgn-gap{margin-top:18px}' +
       '.wgn-step h2{margin:0 0 10px;font-size:1.3rem;line-height:1.25}.wgn-step .meta{margin:0 0 10px}.wgn-step .btn{display:flex;width:100%;justify-content:center;box-sizing:border-box}' +
+      '.wgn-change{text-align:center}.wgn-change button{background:none;border:0;padding:4px;font:inherit;font-weight:700;color:var(--ink,#33322A);text-decoration:underline;text-underline-offset:3px;cursor:pointer}' +
+      '.wgn-sheet{position:fixed;inset:0;z-index:9999;background:rgba(51,50,42,.45);display:flex;align-items:flex-end;justify-content:center}.wgn-sheet-box{position:relative;background:var(--cream,#FFF8EC);width:100%;max-width:520px;border:2px solid var(--ink,#33322A);border-radius:22px 22px 0 0;padding:20px 16px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box}.wgn-sheet-box h3{margin:0 0 4px;padding-right:36px}.wgn-x{position:absolute;top:10px;right:12px;background:none;border:0;font-size:1.6rem;line-height:1;cursor:pointer;color:var(--ink,#33322A)}.wgn-sheet .wgs-stop[aria-current] .wgs-dot{background:var(--c)}' +
       '.wgn-hub{margin-top:18px;margin-bottom:6px;max-width:34rem;position:relative;z-index:1}.wgn-hero{margin-left:auto;margin-right:auto}.wgn-hub-solo{display:block}';
     d.head.appendChild(s);
   }
@@ -358,7 +363,42 @@
     var a = mk('a', 'btn btn-primary'); a.href = href; a.appendChild(d.createTextNode(btn + ' →'));
     if (desc.kind === 'f1k') a.setAttribute('data-first1000', (o.surface || 'card') + '_card');
     c.appendChild(a);
+    // On the app home the stage is our guess, so she can change it (James's pick, option A of three, 7 December 2026).
+    if (desc.kind === 'f1k' && o.surface === 'app-home') {
+      var np = mk('p', 'muted cta-note wgn-change'), nb = mk('button', '', 'Not your stage? Change it'); nb.type = 'button';
+      nb.addEventListener('click', function () { stageSheet(desc.stage); });
+      np.appendChild(nb); c.appendChild(np);
+    }
     return c;
+  }
+  // The stage sheet: the same five stops as the today row and /tools/. Her pick is saved as `chose` in wg_streak_ui_v1 (also as
+  // `stage` and `cur`), so the offer and today's card follow it from now on, ahead of her dates. Nothing is sent.
+  var STOPS = [['relationships', 'Relationships', '💛', 'Dating or in love', 'rust'], ['fertility', 'Fertility', '🌱', 'Trying for a baby', 'olive'], ['pregnancy', 'Pregnancy', '🤰🏾', 'I am pregnant', 'mustard'], ['postpartum', 'Postpartum', '🤱🏾', 'I just gave birth', 'peach'], ['parenting', 'Parenting', '👶🏾', 'I am raising children', 'denim']];
+  function stageSheet(cur) {
+    var sh = mk('div', 'wgn-sheet'), box = mk('div', 'wgn-sheet-box'), x = mk('button', 'wgn-x', '×');
+    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', 'Which stage are you in?');
+    x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    var close = function () { if (sh.parentNode) sh.parentNode.removeChild(sh); d.removeEventListener('keydown', esc); };
+    var esc = function (e) { if (e.key === 'Escape') close(); };
+    box.appendChild(x); box.appendChild(mk('h3', '', 'Which stage are you in?')); box.appendChild(mk('p', 'muted', 'The program and today’s card follow the stage you pick.'));
+    var row = mk('div', 'wgs-pick');
+    STOPS.forEach(function (st) {
+      var b = mk('button', 'wgs-stop'); b.type = 'button';
+      b.style.setProperty('--c', 'var(--' + st[4] + ')'); b.style.setProperty('--t', 'var(--' + st[4] + '-t)');
+      if (st[0] === cur) b.setAttribute('aria-current', 'true');
+      var dot = mk('span', 'wgs-dot', st[2]); dot.setAttribute('aria-hidden', 'true'); b.appendChild(dot); b.appendChild(mk('b', '', st[1])); b.appendChild(mk('small', '', st[3]));
+      b.addEventListener('click', function () {
+        var u = jr('wg_streak_ui_v1') || { v: 1 }; u.v = 1; u.chose = st[0]; u.stage = st[0]; u.cur = st[0];
+        try { w.localStorage.setItem('wg_streak_ui_v1', JSON.stringify(u)); } catch (e) {}
+        close();
+        try { if (w.appRender) w.appRender(); } catch (e) {}
+      });
+      row.appendChild(b);
+    });
+    box.appendChild(row); sh.appendChild(box);
+    x.addEventListener('click', close); sh.addEventListener('click', function (e) { if (e.target === sh) close(); });
+    d.addEventListener('keydown', esc); d.body.appendChild(sh);
+    var first = row.querySelector('[aria-current]') || row.firstChild; if (first) first.focus();
   }
   // The rail beside a guide mirrors the end card's action (wg-article.js builds it from these two attributes).
   function railOf(desc) {

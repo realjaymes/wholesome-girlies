@@ -211,6 +211,22 @@ async function look(page) {
       ok('a buyer is known and an owner, once', k.includes('known:purchase') && k.includes('owner:purchase'), k.join()); await b.close();
     }
 
+    // "Not your stage? Change it" on the app home's First 100 card: her pick outranks her saved due date, and stays after a reload.
+    {
+      const c = await open(STATES.engaged, '/app/', { block: true, pre: PRE, route: { '/first1000/status': MODES.open }, wait: 1800 });
+      ok('stage change: the app home First 100 card has the link', /Not your stage\? Change it/.test(await text(c.page, '#appMain .wgn-offer')));
+      await c.page.$eval('#appMain .wgn-change button', (e) => e.click()); await wait(300);
+      ok('stage change: the link opens the stage sheet', !!(await c.page.$('.wgn-sheet .wgs-pick')));
+      await c.page.$$eval('.wgn-sheet .wgs-stop', (b) => b[3].click()); await wait(1200);
+      ok('stage change: the card follows her pick over her due date', (await c.page.$eval('#appMain .wgn-offer', (e) => e.getAttribute('data-wgn-stage'))) === 'postpartum');
+      await c.page.reload({ waitUntil: 'load' }); await wait(1800);
+      ok('stage change: her pick stays after a reload', (await c.page.$eval('#appMain .wgn-offer', (e) => e.getAttribute('data-wgn-stage')).catch(() => '')) === 'postpartum');
+      await c.close();
+      const h = await open(STATES.engaged, '/pregnancy/', { block: true, pre: PRE, route: { '/first1000/status': MODES.open }, wait: 1800 });
+      ok('stage change: a stage hub card has no change link', !(await h.page.$('.wgn-change')));
+      await h.close();
+    }
+
     ok('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   } catch (e) {
     ok('the run finished', false, e.stack || e.message);
