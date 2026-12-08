@@ -1,7 +1,7 @@
 // Tests the streak (assets/js/wg-streak.js) and today's cards at 390x844: counting, the rest day, a streak that ended,
 // milestones, the toast once a day, the quiet pages, the app home card, the signed-in sync and what leaves the phone.
 // Needs the site on :8008 (python3 serve.py 8008) or WG_PORT.
-//   WG_PORT=8008 NODE_PATH=/tmp/wgog/node_modules node scripts/test-streak.js
+//   WG_PORT=8008 NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/test-streak.js
 const T = require('./lib-wgtest.js');
 // textContent, so today's card is read before the "Read today's card" button has shown it
 const tc = (page, sel) => page.$eval(sel, (e) => e.textContent).catch(() => '');

@@ -1,5 +1,5 @@
 // Run with the gate on :8003:  wrangler pages dev . --binding GATE_SECRET=localtest --port 8003
-// Then:  NODE_PATH=/tmp/wgog/node_modules node scripts/test-gate.js
+// Then:  NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/test-gate.js
 // Proves the gate on the paid program pages (Selar to Bachs Migration Plan, phase 8). Passes are minted here with the
 // test secret, in the same format the payment server uses (wg-pay src/pass.ts). It never calls the live payment server.
 const crypto = require('crypto');

@@ -1,9 +1,9 @@
-// Tests the saved tools and stage dates (CLAUDE.md section 10, "Saved tools") on the local site, at an iPhone size:
+// Tests the saved tools and stage dates (rules/10-app.md, "Saved tools") on the local site, at an iPhone size:
 // each of the nine tools saves, restores after a reload, shares its stage date with the other tools in the stage and
 // forgets it for the whole stage; the app home shows the "Saved" marks; the backup code round-trips the new keys;
 // the install bar still fires after a save; pages work with localStorage blocked and with bad saved values; nothing
 // she enters reaches the dataLayer. Needs the site on :8001 (python3 serve.py 8001), or set WG_PORT.
-//   WG_PORT=8011 NODE_PATH=/tmp/wgog/node_modules node scripts/test-saved-tools.js
+//   WG_PORT=8011 NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/test-saved-tools.js
 // Set WG_SHOTS=/some/folder to also save a phone-size screenshot of each tool in its saved state.
 const puppeteer = require('puppeteer-core');
 const fs = require('fs');

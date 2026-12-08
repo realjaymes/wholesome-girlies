@@ -4,8 +4,8 @@
 // every size: 1500x500 (X header, email), 1285x500 (email), 1584x396 (LinkedIn).
 //
 // Run with the local server up (python3 serve.py 8001), puppeteer-core installed as for make-og.js:
-//   NODE_PATH=/tmp/wgog/node_modules node scripts/make-banners.js            all designs at 1500x500 into Banners/Options
-//   NODE_PATH=/tmp/wgog/node_modules node scripts/make-banners.js stickers --sizes   one design at every size into Banners/
+//   NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/make-banners.js            all designs at 1500x500 into Banners/Options
+//   NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/make-banners.js stickers --sizes   one design at every size into Banners/
 const fs = require("fs");
 const path = require("path");
 const puppeteer = require("puppeteer-core");

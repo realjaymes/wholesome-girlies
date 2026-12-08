@@ -2,7 +2,7 @@
 // Games and quizzes are the tool pages tagged Game or Quiz on tools/index.html, plus every page that loads a game engine
 // (wg-count, wg-pair, wg-truefalse, wg-tierlist, wg-chatcard, wg-wrapped, wg-daily) or has data-steps.
 // Needs the site on :8001 (python3 serve.py 8001), or set WG_PORT. Skips with a message when the server is down.
-//   node scripts/test-one-screen.js          (finds playwright-core or puppeteer-core in site-motion-kit, /tmp/wgog or NODE_PATH)
+//   node scripts/test-one-screen.js          (finds playwright-core or puppeteer-core on NODE_PATH, in site-motion-kit or in ~/Library/Application Support/wg-qa)
 // Screen 390x844 minus the sticky header (74px) leaves 770px for the playing area.
 const fs = require('fs'), path = require('path'), http = require('http');
 const PORT = process.env.WG_PORT || 8001, B = 'http://localhost:' + PORT, LIMIT = 770;
@@ -32,7 +32,7 @@ function games() {
 }
 function up() { return new Promise(r => { const q = http.get(B + '/', res => { res.resume(); r(true); }); q.on('error', () => r(false)); q.setTimeout(2000, () => { q.destroy(); r(false); }); }); }
 function launcher() {
-  const tries = [['playwright-core', null], ['playwright-core', '/Users/jamespraise/Documents/site-motion-kit/node_modules/playwright-core'], ['puppeteer-core', null], ['puppeteer-core', '/tmp/wgog/node_modules/puppeteer-core']];
+  const tries = [['playwright-core', null], ['playwright-core', '/Users/jamespraise/Documents/site-motion-kit/node_modules/playwright-core'], ['puppeteer-core', null], ['puppeteer-core', require('os').homedir() + '/Library/Application Support/wg-qa/node_modules/puppeteer-core']];
   for (const [name, p] of tries) { try { return [name, require(p || name)]; } catch (e) {} }
   return null;
 }

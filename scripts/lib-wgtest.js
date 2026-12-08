@@ -10,11 +10,19 @@ const pad = (n) => (n < 10 ? '0' : '') + n;
 const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const plus = (n) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return iso(d); };
 const isoWeek = (s) => { const [y, m, d] = s.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d)); const dn = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dn); const yy = t.getUTCFullYear(); return yy + '-W' + pad(Math.ceil(((t - Date.UTC(yy, 0, 1)) / 864e5 + 1) / 7)); };
+// The analytics and ad hosts the live GTM container loads. A test page never loads them unless o.analytics is set:
+// they add seconds to every page load (the 'load' event waits for each tag and its pixels), they would send real
+// hits from localhost, and no check here reads them (the page check covers the GTM tags in the markup, and the
+// dataLayer is filled by the site's own scripts). Fonts are never blocked, because they change the layout.
+// WG_ANALYTICS=1 (or o.analytics) loads them anyway, for comparing a run with the live tags.
+const ANALYTICS = ['*googletagmanager.com*', '*google-analytics.com*', '*analytics.google.com*', '*doubleclick.net*', '*google.com.ng/ads*',
+  '*googleadservices.com*', '*connect.facebook.net*', '*facebook.com/tr*', '*analytics.tiktok.com*', '*clarity.ms*', '*c.bing.com*'];
 let browser;
 async function launch() { browser = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new', args: ['--no-first-run'] }); return browser; }
 async function open(seed, url, o = {}) {
   const ctx = await browser.createBrowserContext();
   const page = await ctx.newPage();
+  if (!o.analytics && !process.env.WG_ANALYTICS) { const cdp = await page.createCDPSession(); await cdp.send('Network.enable'); await cdp.send('Network.setBlockedURLs', { urls: ANALYTICS }); }
   const wide = o.width && o.width > 600; // o.width: a desktop-size run (the CTA spacing check spot-checks 1280)
   await page.setViewport({ width: o.width || 390, height: wide ? 800 : 844, deviceScaleFactor: wide ? 1 : 2, isMobile: !wide, hasTouch: !wide });
   if (!wide) await page.setUserAgent(o.ua || IPHONE);

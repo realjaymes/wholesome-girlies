@@ -1,6 +1,6 @@
 // Tests the ten ideas built from Site & App Logic.md "Ideas to build next" (wg-ideas.js, wg-weeks.js, the reader finish sheet,
 // program home states, install-timing groups, Spin). Needs the site on :8001 (python3 serve.py 8001) or WG_PORT.
-//   WG_PORT=8011 NODE_PATH=/tmp/wgog/node_modules node scripts/test-ideas.js
+//   WG_PORT=8011 NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/test-ideas.js
 // WG_SHOTS=/folder saves phone screenshots of the main cards.
 const puppeteer = require('puppeteer-core');
 const B = process.env.WG_BASE || 'http://localhost:' + (process.env.WG_PORT || 8001);

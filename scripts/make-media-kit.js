@@ -10,8 +10,8 @@
 //   look c  App store with the stage guide standing beside the phone.
 //
 // Run with the site up on :8001 (python3 serve.py 8001):
-//   NODE_PATH=/tmp/wgog/node_modules node scripts/make-media-kit.js --look a|b|c|all [tool ...]   review set into _lab/media-kit/
-//   NODE_PATH=/tmp/wgog/node_modules node scripts/make-media-kit.js --final b [tool ...]         finished set into
+//   NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/make-media-kit.js --look a|b|c|all [tool ...]   review set into _lab/media-kit/
+//   NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/make-media-kit.js --final b [tool ...]         finished set into
 //     ~/Downloads/Wholesome Girlies/Media Kit/ (WG_MEDIA_KIT_DIR to change it), for the Media Kit folder in Drive
 // The vault note is SEO/Off-Page/09 - Media Kit.md. Words on images follow the site copy rules: no dashes, never
 // "free", "Wholesome Girlies" in full.

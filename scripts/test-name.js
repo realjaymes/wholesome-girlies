@@ -1,10 +1,10 @@
-// Tests her saved name (CLAUDE.md section 10, "Her name") at an iPhone size: the app home asks once and never again after
+// Tests her saved name (rules/10-app.md, "Her name") at an iPhone size: the app home asks once and never again after
 // Save or Not now, the greeting and the program home use the name, it can be edited and removed under "Back up or
 // restore", it travels in the backup code, it is shown as text only, it never shows on the quiet pages, it never reaches
 // the dataLayer, an address or a share line, the share card carries it only when she ticks the box, a name save never
 // offers the install bar and never counts as tool activity, and pages work with storage blocked.
 // Needs the site on :8001 (python3 serve.py 8001), or set WG_PORT; WG_BASE=https://wholesomegirlies.xyz tests live.
-//   WG_PORT=8037 NODE_PATH=/tmp/wgog/node_modules node scripts/test-name.js
+//   WG_PORT=8037 NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/test-name.js
 // Set WG_SHOTS=/some/folder to also save phone-size screenshots.
 const puppeteer = require('puppeteer-core');
 const fs = require('fs');

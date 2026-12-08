@@ -1,4 +1,5 @@
-// Run with the site on :8001: NODE_PATH=/tmp/wgog/node_modules node scripts/test-checkout-route.js
+// Run it through scripts/qa.sh, or with the site on :8001 (WG_PORT for another port):
+//   NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/test-checkout-route.js
 // Which checkout does a buy button pick? Each case opens a sales page (the ?pay=bachs parameter is now optional), buys, and reports whether the page
 // went to Selar (blocked here, never loaded) or asked wg-pay for a Bachs checkout (also blocked, so no order is made),
 // along with what it asked for. Analytics and pixels are blocked, the sheet call is stubbed.
@@ -9,7 +10,8 @@
 //   payment page in the same tab (never Bachs's overlay window, where card payments stall at the bank's verification step).
 // Exits 1 when any case differs from what it expects.
 const puppeteer = require('puppeteer-core');
-const BASE = 'http://localhost:8001/programs/';
+const ORIGIN = 'http://localhost:' + (process.env.WG_PORT || 8001);
+const BASE = ORIGIN + '/programs/';
 const PROGRAMS = [
   ['trying-to-conceive-blueprint', 'tryingtoconceiveblueprint'],
   ['first-pregnancy-plan', 'firstpregnancyplan'],
@@ -58,7 +60,7 @@ const check = (label, ok, detail) => { if (!ok) failed++; console.log((ok ? 'PAS
     });
     for (const v of visits) {
       if (v === 'old-meta') {
-        await page.goto('http://localhost:8001/', { waitUntil: 'domcontentloaded' });
+        await page.goto(ORIGIN + '/', { waitUntil: 'domcontentloaded' });
         await page.evaluate(() => localStorage.setItem('wg_ad_click_v2', JSON.stringify({ s: 'meta', t: Date.now() - 8 * 864e5 })));
         continue;
       }
@@ -127,7 +129,7 @@ const check = (label, ok, detail) => { if (!ok) failed++; console.log((ok ? 'PAS
         if (r.method() === 'OPTIONS') return r.respond({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'POST' } });
         return r.respond({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({
           order_id: 'ord_000000000000000000000000', checkout_url: FAKE, amount: '5700.00', currency: 'NGN',
-          thank_you_url: 'http://localhost:8001/programs/first-pregnancy-plan/thank-you?order=ord_000000000000000000000000&t=x' }) });
+          thank_you_url: ORIGIN + '/programs/first-pregnancy-plan/thank-you?order=ord_000000000000000000000000&t=x' }) });
       }
       r.continue();
     });

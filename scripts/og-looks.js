@@ -7,8 +7,8 @@
 //   look c  The carousel cover: stage-tint page, a very large title, a speech bubble and a big guide.
 //
 // Run (site on :8001):
-//   NODE_PATH=/tmp/wgog/node_modules node scripts/make-og.js --look a|b|c|all [slug ... | default]
-//   NODE_PATH=/tmp/wgog/node_modules node scripts/make-result-cards.js --look a|b|c|all [tool ...]
+//   NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/make-og.js --look a|b|c|all [slug ... | default]
+//   NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/make-result-cards.js --look a|b|c|all [tool ...]
 // Without slugs it renders the representative review set (SAMPLE_TOOLS, default, SAMPLE_RESULTS).
 // Words on the cards: no em or en dashes, never "free", "Wholesome Girlies" in full, never "WG".
 const fs = require("fs");

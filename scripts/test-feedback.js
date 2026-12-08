@@ -1,12 +1,14 @@
 /* The day 7 feedback page, end to end at 390 wide, against the local site and a local wg-pay (wrangler dev).
- *   WG_BASE (default http://localhost:8007)   WG_API (default http://localhost:8787)   WG_SHOTS (screenshot folder)
- * Needs puppeteer-core (NODE_PATH=/tmp/wgog/node_modules), the system Chrome, sqlite3, and the wg-pay local database.
+ *   WG_PORT or WG_BASE (default http://localhost:8007)   WG_API (default http://localhost:8787)   WG_SHOTS (screenshot folder)
+ *   WG_PAY_STATE (the wg-pay --persist-to folder; default ~/Documents/wg-pay/.wrangler/state)
+ * scripts/qa.sh runs it with its own wg-pay on a throwaway database. By hand it needs puppeteer-core on NODE_PATH
+ * (~/Library/Application Support/wg-qa/node_modules), the system Chrome, sqlite3, and the wg-pay local database.
  * It claims a place, answers all six questions, checks the done screen, the credited step, two more months and the
  * "already sent" state, and checks the steps card before and after day 7 (?f1kday=N, localhost only). */
 const puppeteer = require('puppeteer-core');
 const { execSync } = require('child_process');
 const fs = require('fs');
-const SITE = process.env.WG_BASE || 'http://localhost:8007', API = process.env.WG_API || 'http://localhost:8787';
+const SITE = process.env.WG_BASE || 'http://localhost:' + (process.env.WG_PORT || 8007), API = process.env.WG_API || 'http://localhost:8787';
 const SHOTS = process.env.WG_SHOTS || '';
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
@@ -14,7 +16,7 @@ const res = []; let failed = 0;
 const ok = (n, p, x = '') => { if (!p) failed++; res.push((p ? 'PASS ' : 'FAIL ') + n + (x ? '  (' + x + ')' : '')); };
 const run = Date.now().toString().slice(-6);
 const email = `fb${run}@example.com`;
-const dbFile = () => { const dir = process.env.HOME + '/Documents/wg-pay/.wrangler/state/v3/d1/miniflare-D1DatabaseObject/'; return dir + fs.readdirSync(dir).find(f => f.endsWith('.sqlite') && f !== 'metadata.sqlite'); };
+const dbFile = () => { const dir = (process.env.WG_PAY_STATE || process.env.HOME + '/Documents/wg-pay/.wrangler/state') + '/v3/d1/miniflare-D1DatabaseObject/'; return dir + fs.readdirSync(dir).find(f => f.endsWith('.sqlite') && f !== 'metadata.sqlite'); };
 const sql = (q) => execSync(`sqlite3 "${dbFile()}" "${q}"`).toString().trim();
 const shot = (p, n) => SHOTS ? p.screenshot({ path: `${SHOTS}/${n}.png` }) : null;
 

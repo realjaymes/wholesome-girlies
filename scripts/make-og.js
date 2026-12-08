@@ -9,8 +9,8 @@
 // (set WG_SQUARE_DIR to change it, pass --no-square to skip, or --square-only to make only these).
 //
 // Run with the local server up (python3 serve.py 8001):
-//   npm install --prefix /tmp/wgog puppeteer-core@23
-//   NODE_PATH=/tmp/wgog/node_modules node scripts/make-og.js [slug ... | default]
+//   npm i --prefix "$HOME/Library/Application Support/wg-qa" puppeteer-core@24.10.0   (scripts/qa.sh installs it when missing)
+//   NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/make-og.js [slug ... | default]
 // Guide hooks come from scripts/og-hooks.json (python3 scripts/share-bank.py --og-json).
 //   Look options for review: node scripts/make-og.js --look a|b|c|all [slug ...] (see scripts/og-looks.js).
 // After a re-render, bump OG_VERSION so WhatsApp, X and Facebook fetch the new image.

@@ -1,10 +1,13 @@
-// Tests the app offline for real: starts a second copy of the site on :8019, lets the service worker save the
-// tools, stops the server, then opens tools, the app home, an unsaved guide and a sales page.
-//   NODE_PATH=/tmp/wgog/node_modules node scripts/test-app-offline.js
-const puppeteer = require('puppeteer-core'); const { spawn } = require('child_process');
-const B = 'http://localhost:' + (process.env.WG_PORT || 8019); const wait = (ms) => new Promise(r => setTimeout(r, ms));
+// Tests the app offline for real: starts a second copy of the site on a free port of its own (WG_OFFLINE_PORT to
+// choose one), lets the service worker save the tools, stops that server, then opens tools, the app home, an unsaved
+// guide and a sales page. It never uses WG_PORT, because it must be able to stop the server it tests against.
+//   scripts/qa.sh runs it; by hand: NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/test-app-offline.js
+const puppeteer = require('puppeteer-core'); const { spawn } = require('child_process'); const net = require('net');
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+const freePort = () => new Promise((res) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
 (async () => {
-  const srv = spawn('python3', ['serve.py', '8019'], { cwd: require('path').join(__dirname, '..'), stdio: 'ignore' });
+  const PORT = process.env.WG_OFFLINE_PORT || await freePort(); const B = 'http://localhost:' + PORT;
+  const srv = spawn('python3', ['serve.py', String(PORT)], { cwd: require('path').join(__dirname, '..'), stdio: 'ignore' });
   await wait(1200);
   const browser = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
   const page = await browser.newPage();

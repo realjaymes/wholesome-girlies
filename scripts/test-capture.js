@@ -1,7 +1,7 @@
 // Tests the capture points (assets/js/wg-capture.js) at 390x844: the cards show and hide, the once rules, the consent line,
 // the calendar file, the push offer, and the no-date guarantee: no request body ever holds a date or a stage date, and the
 // calendar file never leaves the phone. Needs the site on :8008 (python3 serve.py 8008) or WG_PORT.
-//   WG_PORT=8008 NODE_PATH=/tmp/wgog/node_modules node scripts/test-capture.js
+//   WG_PORT=8008 NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/test-capture.js
 const T = require('./lib-wgtest.js');
 const { ok, wait, plus, open, ls, reqs, text, has } = T;
 const DESKTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';

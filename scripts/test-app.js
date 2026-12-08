@@ -1,6 +1,6 @@
 // Tests the installable app on the local site: service worker, offline tools, the app home, backup codes,
 // the add-to-home-screen offers and where they stay quiet. Needs the site on :8001 (python3 serve.py 8001), or set WG_PORT.
-//   NODE_PATH=/tmp/wgog/node_modules node scripts/test-app.js
+//   NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/test-app.js
 // Offline behaviour with a real dropped connection is in scripts/test-app-offline.js.
 const puppeteer = require('puppeteer-core');
 const B = 'http://localhost:' + (process.env.WG_PORT || 8001);
@@ -95,7 +95,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   await ph2.goto(B + '/tools/', { waitUntil: 'load' }); await wait(300);
   await ph2.evaluate(() => { localStorage.setItem('wg_random_last', 'x'); localStorage.setItem('wg_pill_off', '1'); }); await wait(1600);
   ok('phone: spinning for a game is not a saved entry (no bar)', !(await ph2.$('.wg-app-bar')));
-  // 7. the footer rule (CLAUDE.md section 10): a browser tab shows the full footer at every width; the installed app, program sales
+  // 7. the footer rule (rules/10-app.md): a browser tab shows the full footer at every width; the installed app, program sales
   // pages, /go/ pages, thank-you and reader pages keep the two short lines; /first is full. Then the sales page Back button.
   const footKids = f => [...f.children].filter(c => getComputedStyle(c).display !== 'none' && c.offsetHeight).map(c => c.className).join(',');
   for (const [u, w, want] of [['/tools/', 390, 'full'], ['/tools/', 1280, 'full'], ['/', 1280, 'full'], ['/', 390, 'full'], ['/first', 390, 'full'], ['/first', 1280, 'full'],

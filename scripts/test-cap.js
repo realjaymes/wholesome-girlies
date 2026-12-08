@@ -3,7 +3,7 @@
 // waiting list, the full refusal in the claim sheet, the app and tool cards, the streak sheet line, and that a buyer or a member never sees
 // the offer. No round wording appears anywhere. The payment server is answered locally (lib-wgtest.js).
 // Needs the site on :8008 (python3 serve.py 8008) or WG_PORT.
-//   WG_PORT=8008 NODE_PATH=/tmp/wgog/node_modules node scripts/test-cap.js
+//   WG_PORT=8008 NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/test-cap.js
 const T = require('./lib-wgtest.js');
 const { ok, wait, open, reqs, text, has, out, errs } = T;
 

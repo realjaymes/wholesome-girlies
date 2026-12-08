@@ -1,7 +1,7 @@
 // Makes the phone screen in the app home's install card (assets/img/app/app-iphone.webp): Are You a Girl's Girl?
 // two answers in, showing question 3 (the aso ebi one), as it looks opened from the home screen (James's pick:
 // the picture shows a game). Needs the site on :8001.
-//   NODE_PATH=/tmp/wgog/node_modules node scripts/make-app-mockup.js <out-dir>
+//   NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/make-app-mockup.js <out-dir>
 // then resize <out-dir>/app-mock-raw.png to 432px wide as webp (quality 82) into assets/img/app/app-iphone.webp,
 // and bump its ?v= in app/index.html.
 const puppeteer = require('puppeteer-core'); const D = process.argv[2];

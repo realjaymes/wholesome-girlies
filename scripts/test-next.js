@@ -5,7 +5,7 @@
 // the campaign is paused or full, that quiet pages show no offer to anyone, and that every page the rule book classifies is in the table.
 // The payment server is answered locally and the analytics hosts are blocked, so dataLayer pushes are recorded in window.__dl (lib-wgtest.js).
 // Needs the site on :8008 (python3 serve.py 8008) or WG_PORT.
-//   WG_PORT=8008 NODE_PATH=/tmp/wgog/node_modules node scripts/test-next.js
+//   WG_PORT=8008 NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/test-next.js
 const fs = require('fs'), path = require('path');
 const T = require('./lib-wgtest.js');
 const { ok, wait, open, text, out, errs } = T;

@@ -10,9 +10,10 @@
 //
 // Pages: every page the site serves at 390 wide (phone), the app and tool pages again in the states that show cards
 // (signed out, the First 100 offer open, paused full, no count, a buyer, a member, a streak sheet), and a spot check at 1280.
-// Needs the site running and puppeteer-core:
-//   NODE_PATH=/tmp/wgog/node_modules WG_PORT=8007 node scripts/check-cta-spacing.js
-// Options: WG_SAMPLE=5 measures every 5th page (the pre-push hook does, for speed; the states always run in full); WG_ALL=1 also measures every result page (default: one result page per tool); WG_TOL=2 changes the 2px allowance;
+// Run it through scripts/qa.sh (it starts the site and finds the browser driver), or by hand with the site running:
+//   NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" WG_PORT=8001 node scripts/check-cta-spacing.js
+// Options: WG_SAMPLE=5 measures every 5th page (the states always run in full); WG_ALL=1 also measures every result page (default: one result page per tool); WG_TOL=2 changes the 2px allowance;
+// WG_ONLY=<text> measures only the pages whose address contains it, and WG_PAGES=/a,/b only those exact addresses (qa.sh passes the changed pages); both skip the states and the wide spot check;
 // CTA_REPORT=1 prints the table and always exits 0 (used to take the before numbers).
 const fs = require('fs');
 const path = require('path');
@@ -221,9 +222,11 @@ const TOKEN_OF = { above: '--cta-above', below: '--cta-below', stack: '--cta-sta
   let tokens = null, measured = 0;
   await T.launch();
   const jobs = [];
-  pages().filter((u, i) => i % (+process.env.WG_SAMPLE || 1) === 0 && (!process.env.WG_ONLY || u.includes(process.env.WG_ONLY))).forEach((u) => jobs.push({ state: 'sweep: offer open', url: u, seed: {}, route: OPEN, wait: 700, width: 390 }));
-  if (!process.env.WG_ONLY) STATES.forEach(([state, url, seed, route, w, width]) => jobs.push({ state, url, seed, route, wait: w || 900, width: width || 390 }));
-  if (!process.env.WG_ONLY) WIDE_PAGES.forEach((u) => jobs.push({ state: 'wide sweep: offer open', url: u, seed: {}, route: OPEN, wait: 700, width: 1280 }));
+  const only = process.env.WG_PAGES ? new Set(process.env.WG_PAGES.split(',').filter(Boolean)) : null;
+  const some = !!(process.env.WG_ONLY || only);
+  pages().filter((u, i) => i % (+process.env.WG_SAMPLE || 1) === 0 && (!process.env.WG_ONLY || u.includes(process.env.WG_ONLY)) && (!only || only.has(u))).forEach((u) => jobs.push({ state: 'sweep: offer open', url: u, seed: {}, route: OPEN, wait: 700, width: 390 }));
+  if (!some) STATES.forEach(([state, url, seed, route, w, width]) => jobs.push({ state, url, seed, route, wait: w || 900, width: width || 390 }));
+  if (!some) WIDE_PAGES.forEach((u) => jobs.push({ state: 'wide sweep: offer open', url: u, seed: {}, route: OPEN, wait: 700, width: 1280 }));
   for (const j of jobs) {
     let t;
     try {

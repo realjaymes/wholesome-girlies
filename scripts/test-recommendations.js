@@ -1,10 +1,10 @@
-// Tests the program recommendations (CLAUDE.md section 10, "/app/ changes with who is looking") through the private
+// Tests the program recommendations (rules/10-app.md, "/app/ changes with who is looking") through the private
 // lab page, /lab/, at an iPhone size: every scenario is loaded the way James loads it (press the lab button, land on
 // the page) and its "what you should see" is checked. Also checks finished games are counted privately, the install
 // bar ignores them, MOTHER reaches all four motherhood homes but never Wife Material, a Complete Motherhood Journey
 // owner is never offered the bundle, and the lab restores her real data.
 // Needs the site on :8001 (python3 serve.py 8001), or set WG_PORT; WG_BASE=https://wholesomegirlies.xyz tests live.
-//   WG_PORT=8017 NODE_PATH=/tmp/wgog/node_modules node scripts/test-recommendations.js
+//   WG_PORT=8017 NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/test-recommendations.js
 // Set WG_SHOTS=/some/folder to also save phone-size screenshots.
 const puppeteer = require('puppeteer-core');
 const fs = require('fs');

@@ -7,8 +7,8 @@
 // (the explorer draws that card's 1080x1920 Status version in the browser, so 136 tall images are not stored).
 // The words come from results.json and are set in the layout, never drawn by the AI.
 //
-//   npm install --prefix /tmp/wgog puppeteer-core@23
-//   NODE_PATH=/tmp/wgog/node_modules node scripts/make-result-cards.js [tool ...]
+//   npm i --prefix "$HOME/Library/Application Support/wg-qa" puppeteer-core@24.10.0   (scripts/qa.sh installs it when missing)
+//   NODE_PATH="$HOME/Library/Application Support/wg-qa/node_modules" node scripts/make-result-cards.js [tool ...]
 // Look B is the live look (scripts/og-looks.js); --look a|b|c|all renders review previews into _lab/og-preview/.
 // After a re-render, bump RESULT_VERSION in scripts/make-result-pages.py.
 const fs = require("fs");
