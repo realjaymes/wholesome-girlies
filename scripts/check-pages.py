@@ -3,7 +3,7 @@
 
 Run from anywhere:  python3 scripts/check-pages.py
 The deploy workflow runs it before publishing; a failure stops the deploy and lists what to fix.
-The rules are written out in CLAUDE.md, grouped the same way as the sections below.
+The rules are written out in rules/ (one file per section; CLAUDE.md holds every hard rule in one line), grouped the same way as the sections below.
 
 Two kinds of check:
 - Hard rules hold on every page today. Any violation fails.
@@ -370,7 +370,7 @@ if os.path.exists("app/index.html"):
     for _js in ("wg-next.js", "wg-app-home.js"):
         if f"/assets/js/{_js}?v=" not in _app_src:
             fail("app/index.html", f"the app home must load {_js} with a version")
-# Games lead every tool list (CLAUDE.md section 9): on the homepage Tools grid no tool card comes before a
+# Games lead every tool list (rules/09-operations.md): on the homepage Tools grid no tool card comes before a
 # game card. A game is a tool tagged Game or Quiz on /tools/. Program reels are sorted by build-tool-reels.py.
 if "index.html" in SRC and "tools/index.html" in SRC:
     _games = {h for h, t in re.findall(r'<a[^>]*href="(/[a-z]+/tools/[^"#?]+)"[^>]*>\s*<span class="tag">([^<]*)', SRC["tools/index.html"]) if t.strip() in ("Game", "Quiz")}
@@ -382,7 +382,7 @@ if "index.html" in SRC and "tools/index.html" in SRC:
         elif href not in _games:
             _seen_tool = _seen_tool or href
 
-# The stage picker on /tools/ (CLAUDE.md section 10) reads the five stage groups by name, in life order, and replaces
+# The stage picker on /tools/ (rules/10-app.md) reads the five stage groups by name, in life order, and replaces
 # the inline search, so it must load after it. A renamed or reordered group would drop out of the picker.
 if "tools/index.html" in SRC:
     _tsrc = SRC["tools/index.html"]
@@ -395,7 +395,7 @@ if "tools/index.html" in SRC:
     elif _sp < _tsrc.find("function doFilter("):
         fail("tools/index.html", "wg-stage-picker.js must load after the inline doFilter search script")
 
-# The end of /app/ (CLAUDE.md section 10) is the same in a browser tab and in the installed app: Add a program,
+# The end of /app/ (rules/10-app.md) is the same in a browser tab and in the installed app: Add a program,
 # Back up or restore, Get help (the Telegram group and care@). Every page, in a browser tab too, ends on the tab bar and the short app footer.
 if "app/index.html" in SRC:
     _app = SRC["app/index.html"]
@@ -495,7 +495,7 @@ for p in RESOURCES:
     s = SRC[p]
     m = re.search(r'<meta name="wg:share" content="([^"]*)"', s)
     if not m or not m.group(1).strip():
-        fail(p, 'missing <meta name="wg:share"> share line (see CLAUDE.md, Share copy)')
+        fail(p, 'missing <meta name="wg:share"> share line (see rules/05-share-copy.md)')
     elif len(html.unescape(m.group(1))) > 250:
         fail(p, "share line is over 250 characters; it must fit X with the link")
     if "wg-rail.css" not in s:
@@ -539,10 +539,10 @@ for p in PAGES:
     if "wg_" not in s:
         fail(p, "thank-you hub must write its wg_<stage>_home member flag")
     if "/assets/video/tool-shorts/" in s:
-        fail(p, "no tool videos on a program home: buyers get the tool list (CLAUDE.md section 4)")
+        fail(p, "no tool videos on a program home: buyers get the tool list (rules/04-page-structure.md)")
 
 # The sticker look: each page's stage on <html data-stage>, and the stage's guide in tool and stage headers,
-# written by scripts/build-stage-look.py. Rules: CLAUDE.md section 7.
+# written by scripts/build-stage-look.py. Rules: rules/07-brand-copy.md.
 _spec = importlib.util.spec_from_file_location("build_stage_look", os.path.join(ROOT, "scripts/build-stage-look.py"))
 look = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(look)
@@ -681,10 +681,11 @@ for name, vers in refs.items():
         detail = ", ".join(f"?v={v} on {len(ps)} file(s)" for v, ps in vers.items())
         problems.append(f"{name}: mixed cache versions ({detail}); bump every reference to one value")
 
-# An asset that differs from git HEAD must load under a new ?v=, because sw.js serves /assets/ cache-first
-# and a changed file under the same version stays old on her phone. New files (not at HEAD) are exempt, and the
-# check skips itself when git is unavailable or this is not a checkout (the GitHub runner checks out HEAD, so
-# its diff is empty).
+# An asset that differs from git HEAD, or from where this branch left origin/main, must load under a new ?v=,
+# because sw.js serves /assets/ cache-first and a changed file under the same version stays old on her phone.
+# The HEAD comparison catches an uncommitted edit; the origin/main comparison catches an edit already committed
+# on a branch that has not been pushed. New files are exempt, and each comparison skips itself when git or its
+# ref is unavailable (the GitHub runner checks out main, so both diffs are empty there).
 def _git(*args):
     try:
         r = subprocess.run(["git", *args], capture_output=True, text=True, timeout=60)
@@ -694,23 +695,32 @@ def _git(*args):
 
 
 if shutil.which("git"):
-    _changed = _git("diff", "--name-only", "HEAD", "--", "assets/js", "assets/css")
-    if _changed and _changed.strip():
+    _flagged = set()
+    _bases = [("HEAD", "git HEAD")]
+    _mb = _git("merge-base", "HEAD", "origin/main")
+    if _mb and _mb.strip():
+        _bases.append((_mb.strip(), "origin/main"))
+    for _base, _label in _bases:
+        _changed = _git("diff", "--name-only", _base, "--", "assets/js", "assets/css")
+        if not (_changed and _changed.strip()):
+            continue
         _old = _git("grep", "-h", "-o", "-E", r"/assets/(js|css)/[A-Za-z0-9_.-]+\?v=[A-Za-z0-9]+",
-                    "HEAD", "--", "*.html", "assets/js/wg-article.js")
-        if _old is not None:
-            _head = {}
-            for _m in re.finditer(r"/assets/(?:js|css)/([A-Za-z0-9_.-]+)\?v=([A-Za-z0-9]+)", _old):
-                _head.setdefault(_m.group(1), set()).add(_m.group(2))
-            for _f in sorted(set(_changed.split())):
-                _name = os.path.basename(_f)
-                if _name not in _head or _name not in refs:
-                    continue
-                _stale = sorted(set(refs[_name]) & _head[_name])
-                if _stale:
-                    problems.append(f"{_f}: changed since git HEAD but still loads as ?v={_stale[0]}, the version at HEAD "
-                                    f"({len(refs[_name][_stale[0]])} reference(s)); bump it in every page that references it, "
-                                    f"or the service worker keeps serving the old copy")
+                    _base, "--", "*.html", "assets/js/wg-article.js")
+        if _old is None:
+            continue
+        _head = {}
+        for _m in re.finditer(r"/assets/(?:js|css)/([A-Za-z0-9_.-]+)\?v=([A-Za-z0-9]+)", _old):
+            _head.setdefault(_m.group(1), set()).add(_m.group(2))
+        for _f in sorted(set(_changed.split())):
+            _name = os.path.basename(_f)
+            if _f in _flagged or _name not in _head or _name not in refs:
+                continue
+            _stale = sorted(set(refs[_name]) & _head[_name])
+            if _stale:
+                _flagged.add(_f)
+                problems.append(f"{_f}: changed since {_label} but still loads as ?v={_stale[0]}, the version at {_label} "
+                                f"({len(refs[_name][_stale[0]])} reference(s)); bump it in every page that references it, "
+                                f"or the service worker keeps serving the old copy")
 
 # Inline scripts must parse. One syntax error stops a whole tool working, so a broken
 # script never ships. Uses Node when it is available (it is on the GitHub runner).
@@ -777,7 +787,7 @@ if os.path.isdir(VIDEO_DIR):
             fail(p, f"no tool short brief: add one under Content/AI Video/<Program>/ with destination: /{p[:-5]} (see 01 - Video Roadmap)")
 
 # Every cast image is archived in the vault's WG Cast folder and in ~/Downloads/Wholesome Girlies/WG Cast/, and
-# indexed (CLAUDE.md section 4, Cast archive). Same vault-only guard: the GitHub runner skips it.
+# indexed (rules/04-page-structure.md, Cast archive). Same vault-only guard: the GitHub runner skips it.
 if os.path.isdir(VIDEO_DIR):
     import subprocess as _sp
     _r = _sp.run([sys.executable, "scripts/check-cast-archive.py"], capture_output=True, text=True)
@@ -789,7 +799,7 @@ if os.path.isdir(VIDEO_DIR):
 # ---------- Tool reels: every filmed tool short sits on every page it belongs to ----------
 # assets/data/tool-shorts.json lists one entry per rendered tool short. scripts/build-tool-reels.py
 # writes the reel on each program sales page; the motion kit's publish-to-site
-# script writes the entry. Rules: CLAUDE.md section 9.
+# script writes the entry. Rules: rules/09-operations.md.
 _spec = importlib.util.spec_from_file_location("build_tool_reels", os.path.join(ROOT, "scripts/build-tool-reels.py"))
 reels = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(reels)
@@ -831,7 +841,7 @@ if os.path.isdir(VIDEO_DIR):
             warn(f.split("AI Video/")[1], "tool short brief has no carousel yet: add the ```carousel block and \"## Carousel post caption\" (see _Video Brief Template), then run build-carousels.mjs")
 for p in PAGES:
     if KIND[p] in ("PROG", "PROG-D") and "Who guides you" in SRC[p]:
-        fail(p, 'no "Who guides you" credentials section on sales pages: they stay lean (CLAUDE.md section 4)')
+        fail(p, 'no "Who guides you" credentials section on sales pages: they stay lean (rules/04-page-structure.md)')
 
 # ---------- The app: the website and the installed app are the same pages ----------
 # manifest.webmanifest and sw.js make the site installable. scripts/add-app-tags.py puts the app tags on every page;
@@ -985,7 +995,7 @@ for p in PAGES:
         if _opts > 6 and not _stepped:
             fail(p, f"{_opts} option buttons or radios in one long list: show a few at a time (stepper, paging or one-by-one)")
 
-# Cloudflare Pages Functions (functions/): the gate on the paid program pages and /api/pass (CLAUDE.md section 4).
+# Cloudflare Pages Functions (functions/): the gate on the paid program pages and /api/pass (rules/04-page-structure.md).
 # GitHub Pages ignores the folder and Cloudflare Pages runs it. The files must parse, _routes.json must send the
 # program pages and /api/ to them, and every program home must be a slug the gate can look up in program-flags.json.
 if os.path.isdir("functions"):
