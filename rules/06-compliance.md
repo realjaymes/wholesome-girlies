@@ -1,0 +1,9 @@
+# 6. Compliance
+
+Part of the Wholesome Girlies build rules. `CLAUDE.md` at the repo root holds every hard rule in one line, the push rule and the checks, and names the file for each area. When a rule here changes, update it here, in `CLAUDE.md` if it is a hard rule, in the check script and in the vault note that owns it.
+
+- Green tier only. Every health tool and guide carries "educational, not medical advice" and a when-to-see-a-doctor or safety block *(ratchet)*. A game or quiz tagged Game or Quiz on `/tools/` is exempt unless it states health facts (`HEALTH_GAMES` in `scripts/check-pages.py`: both Old Wives' Tales, Milestone Guess and Visitors Bingo, which also say plainly they are not yet reviewed by a clinician). A non-health game carries a one-line "this is for fun" note instead, and no doctor box. Mental-health content routes to real care and MANI on 0809 111 6264.
+- No review claim ("medically reviewed by", "reviewed by professionals") until a named clinician has signed. The credibility ceiling is "research and data-backed", or "sourced, not yet reviewed by a clinician". *(hard)*
+- Never imply we know her condition. No diagnose, treat, or cure claims. No outcome or timeline promises: no conception promise, no marriage guarantee, no birth or body promise. *(judgement)*
+- Banned trigger phrases: "get pregnant fast", "boost fertility", "bounce back", "get your body back", "sleep through the night", "make him marry you", "make him choose you". Guides may quote a searched question in order to answer it; share lines and every other page may not. *(hard)*
+- Honest urgency only: no countdowns, fake scarcity, or guaranteed results. *(hard)* Testimonials are verbatim from the proof file with first name and initial, stage, and city. Sales pages with testimonials carry a results-vary line *(ratchet)*. Only the 6-Week Postpartum Reset ("300+ first-time mums") and the Wife Material Blueprint ("300+ women") may cite a number.

@@ -2,7 +2,7 @@
 """Adds the installable-app tags to every page, and is safe to run again.
 
 - In <head>, after the apple-touch-icon link: the manifest link, the theme colour and the iPhone home-screen name.
-- In <head>, after the styles.css link: /assets/css/wg-arrows.css, the site arrow (CLAUDE.md section 7).
+- In <head>, after the styles.css link: /assets/css/wg-arrows.css, the site arrow (rules/07-brand-copy.md).
 - Before </body>: /assets/js/wg-arrows.js (swaps the text arrows for the site arrow), then /assets/js/wg-app.js
   (registers the service worker and shows the add-to-home-screen offers).
 - In the footer's Explore list: a "Get the app" link to /app/, and a "Press" link to /press/ after About us. Never in the site menu, which is full.

@@ -151,7 +151,7 @@ def game_paths():
 
 
 def members(m, slug, kind):
-    """Tool ids in the reel of a program page: games first (CLAUDE.md section 9, games lead every list),
+    """Tool ids in the reel of a program page: games first (rules/09-operations.md, games lead every list),
     then the program's order list, then any others."""
     ids = [i for i, t in m["tools"].items() if slug in t.get("programs", [])]
     order = m["programs"][slug][kind]["order"]

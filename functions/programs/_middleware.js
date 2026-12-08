@@ -3,7 +3,7 @@
 // visitor goes to the sign-in screen for that program. Sales pages (/programs/<slug>) go to /first/ while campaign.json says so
 // (functions/_lib/campaign-redirect.js), otherwise they pass. Tools, /app/ and
 // /signin/ never reach this file (_routes.json). Closing the program pages
-// is phase 8 of the Selar to Bachs migration; CLAUDE.md section 4 holds the rule.
+// is phase 8 of the Selar to Bachs migration; rules/04-page-structure.md holds the rule.
 import { cookiePass, covers, openSlugs } from "../_lib/pass.js";
 import { campaignRedirect } from "../_lib/campaign-redirect.js";
 
