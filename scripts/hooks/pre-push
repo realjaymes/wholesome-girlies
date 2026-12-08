@@ -1,15 +1,17 @@
 #!/bin/sh
-# Blocks a push when the page check fails or a game or quiz no longer fits one phone screen.
-# Install: cp scripts/hooks/pre-push .git/hooks/
+# Fast checks before every push: the page rules and the one-screen test, in under a minute.
+# The full set of browser suites runs nightly (com.jamespraise.wgnightlyqa) and through scripts/qa.sh,
+# which picks the suites that match what changed. Rules: CLAUDE.md, "Checks before a push".
+# Install (once per clone; every worktree shares it): cp scripts/hooks/pre-push "$(git rev-parse --git-common-dir)/hooks/"
 cd "$(git rev-parse --show-toplevel)" || exit 1
+if [ -f scripts/qa.sh ]; then
+  bash scripts/qa.sh --fast || { echo "pre-push: the fast checks failed, push blocked. Details above; run scripts/qa.sh to see them again."; exit 1; }
+  exit 0
+fi
+# A branch from before scripts/qa.sh: the same two checks, with the site already running on :8001.
 python3 scripts/check-pages.py || { echo "pre-push: check-pages failed, push blocked."; exit 1; }
-# One-screen browser test. Runs only when the local site is up on :8001 (the script skips itself with a message when it is not).
 if command -v node >/dev/null 2>&1; then
   node scripts/test-one-screen.js || { echo "pre-push: a game or quiz is taller than one phone screen, push blocked."; exit 1; }
 else
   echo "pre-push: node not found, skipping the one-screen test."
-fi
-# Button spacing: every gap around a button sits on the --cta-* tokens (every 5th page here, every state; run it without WG_SAMPLE for all pages).
-if command -v node >/dev/null 2>&1; then
-  WG_PORT=8001 WG_SAMPLE=5 NODE_PATH=${NODE_PATH:-/tmp/wgog/node_modules} node scripts/check-cta-spacing.js || { echo "pre-push: a button gap is off the --cta-* tokens, push blocked."; exit 1; }
 fi
