@@ -47,6 +47,9 @@ const check = (label, ok, detail) => { if (!ok) failed++; console.log((ok ? 'PAS
       const u = r.url();
       if (!/^http:\/\/localhost/.test(u) && /googletagmanager|google-analytics|analytics\.google|facebook|tiktok|clarity/.test(u)) return r.abort();
       if (/selar\.com/.test(u)) { went = went || 'Selar'; return r.abort(); }
+      // Answer the browser's CORS check here: the live wg-pay allows only the site's own ports, so on any other port the
+      // check failed, the page fell back to Selar, and the test read that as the wrong route.
+      if (/wg-pay.*\/checkout/.test(u) && r.method() === 'OPTIONS') return r.respond({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'POST' } });
       if (/wg-pay.*\/checkout/.test(u) && r.method() === 'POST') {
         went = went || 'Bachs';
         try { sent = JSON.parse(r.postData()); } catch (e) {}

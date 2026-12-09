@@ -227,16 +227,22 @@ const TOKEN_OF = { above: '--cta-above', below: '--cta-below', stack: '--cta-sta
   pages().filter((u, i) => i % (+process.env.WG_SAMPLE || 1) === 0 && (!process.env.WG_ONLY || u.includes(process.env.WG_ONLY)) && (!only || only.has(u))).forEach((u) => jobs.push({ state: 'sweep: offer open', url: u, seed: {}, route: OPEN, wait: 700, width: 390 }));
   if (!some) STATES.forEach(([state, url, seed, route, w, width]) => jobs.push({ state, url, seed, route, wait: w || 900, width: width || 390 }));
   if (!some) WIDE_PAGES.forEach((u) => jobs.push({ state: 'wide sweep: offer open', url: u, seed: {}, route: OPEN, wait: 700, width: 1280 }));
-  for (const j of jobs) {
+  // One browser kept for the whole run stopped answering after about 140 page states (December 2026), so the run starts
+  // a fresh browser every 40, and each step has a time limit. A page that runs out of time is listed under "Pages that
+  // could not be measured", which fails the check, and the run goes on in a fresh browser.
+  const within = (p, ms, what) => { let timer; return Promise.race([p, new Promise((_, no) => { timer = setTimeout(() => no(new Error(what + ' timed out after ' + ms / 1000 + 's')), ms); })]).finally(() => clearTimeout(timer)); };
+  const fresh = async () => { try { const b = T.getBrowser(); if (b && b.process()) b.process().kill('SIGKILL'); } catch (e) {} await T.launch(); };
+  for (const [i, j] of jobs.entries()) {
+    if (i && i % 40 === 0) await fresh();
     let t;
     try {
-      t = await open(j.seed, j.url, { route: j.route, wait: j.wait, width: j.width });
-      const res = await t.page.evaluate(measureInPage);
+      t = await within(open(j.seed, j.url, { route: j.route, wait: j.wait, width: j.width }), 60000, 'opening the page');
+      const res = await within(t.page.evaluate(measureInPage), 30000, 'measuring');
       measured++;
       if (!tokens && res.tok['--cta-above'] != null) tokens = res.tok;
       res.found.forEach((f) => { f.page = j.url; f.state = j.state + (j.width > 600 ? '' : ''); rows.push(f); });
-    } catch (e) { errors.push(j.url + ' (' + j.state + '): ' + e.message); }
-    finally { if (t) await t.close().catch(() => {}); }
+    } catch (e) { errors.push(j.url + ' (' + j.state + '): ' + e.message); if (/timed out/.test(e.message)) { t = null; await fresh(); } }
+    finally { if (t) await within(t.close(), 10000, 'closing').catch(fresh); }
   }
   try { await T.getBrowser().close(); } catch (e) {}
 

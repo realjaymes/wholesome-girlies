@@ -17,6 +17,7 @@
 #   WG_BASE_REF   compare against this ref instead of origin/main
 #   WG_QA_DRIVER  the folder holding node_modules/puppeteer-core (default ~/Library/Application Support/wg-qa)
 #   QA_LOG_DIR    keep each suite's full output there as <suite>.log (the nightly run sets it)
+#   QA_SUITE_LIMIT  stop a suite that runs longer than this many seconds and count it as failed (default 2400)
 
 set -u
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "qa: run this inside the wholesome-girlies repo."; exit 2; }
@@ -170,8 +171,14 @@ run() {
   local name=$1; shift
   local log="$LOGDIR/${name//[^A-Za-z0-9._-]/_}.log" t=$(date +%s) rc
   echo "..    $name"
-  "$@" > "$log" 2>&1; rc=$?
+  # A suite that hangs is stopped after QA_SUITE_LIMIT seconds (default 40 minutes) and counts as a failure, so one stuck
+  # browser never holds up the suites after it or the nightly run.
+  "$@" > "$log" 2>&1 & local pid=$!
+  ( exec 2>/dev/null; sleep "${QA_SUITE_LIMIT:-2400}"; kill -TERM "$pid" 2>/dev/null; sleep 5; kill -KILL "$pid" 2>/dev/null ) & local dog=$!
+  wait "$pid" 2>/dev/null; rc=$?
+  { pkill -P "$dog"; kill "$dog"; wait "$dog"; } 2>/dev/null
   local secs=$(( $(date +%s) - t ))
+  if [ $rc -ne 0 ] && [ "$secs" -ge "${QA_SUITE_LIMIT:-2400}" ]; then echo "qa: $name stopped after ${QA_SUITE_LIMIT:-2400}s without finishing" >> "$log"; fi
   # A suite that skips itself because nothing is serving exits 0; that is a SKIP, never a pass.
   if [ $rc -eq 0 ] && grep -qE '^(test-one-screen: skipped|check-cta-spacing: the site is not running)' "$log"; then
     record SKIP "$name" "$secs" "$(head -1 "$log" | cut -c1-110)"; return 0
