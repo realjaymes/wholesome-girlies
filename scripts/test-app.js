@@ -52,7 +52,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   ok('sign-in row opens /signin/', row.href === '/signin/' && /Sign in to your programs/.test(row.t) && /email you paid or signed up with/.test(row.t), JSON.stringify(row));
   ok('a signed-out phone holds no program', (await flags()).length === 0);
   // a signed-in phone: the row says who she is and the name ask is hidden
-  await cp.evaluate(() => { localStorage.setItem('wg_session_v1', 'tok'); localStorage.setItem('wg_account_v1', JSON.stringify({ v: 1, account: { email: 'ada@example.com', name: 'Ada', programs: [] }, at: Date.now() })); });
+  await cp.evaluate(() => { localStorage.setItem('wg_pay_api', 'http://localhost:1'); localStorage.setItem('wg_session_v1', 'tok'); localStorage.setItem('wg_account_v1', JSON.stringify({ v: 1, account: { email: 'ada@example.com', name: 'Ada', programs: [] }, at: Date.now() })); });
   await cp.goto(B + '/app/?preview=installed', { waitUntil: 'load' });
   ok('signed-in row shows her email', /Signed in as ada@example.com/.test(await cp.$eval('#appAdd', e => e.textContent)));
   // install from a program home: /app/?home=<slug> only leaves a hint and drops the parameter; it grants nothing

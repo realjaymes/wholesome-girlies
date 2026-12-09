@@ -11,7 +11,9 @@
 // network fails, which is what keeps a program she already opened readable offline. A page that was redirected
 // (to /signin/) is never saved under the program's address. Bump VERSION again in the deploy that turns the gate on,
 // so pages saved before the gate are cleared.
-const VERSION = "wg-20261110a";
+const VERSION = "wg-20261207e";
+// The reminders rule book (assets/js/wg-remind-core.js): the push handler builds the notification from it.
+try { importScripts("/assets/js/wg-remind-core.js?v=20261207d"); } catch (e) {}
 const CORE = ["/app/", "/offline", "/tools/", "/manifest.webmanifest"];
 const SKIP = /^\/go\/|^\/lab\/|^\/programs\/[^/]+$|^\/assets\/video\//; // ad bridges, the private lab, sales pages and video clips always come from the network
 const LATER = /^\/assets\/img\/tool-shorts\//; // reel posters are cached when she scrolls to them, so installing costs less data
@@ -86,17 +88,53 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
-// Web Push (the streak reminder). The server sends {title, body, url}; the text is only ever a reminder to open the app.
+// Web Push. The server sends one plain push a day, {kind: "daily", title, body, url}. When she has reminders on, the page keeps
+// her next reminders in IndexedDB ("wg-remind", key "state": the day and key of each, the news items and her stage, and the
+// day she last opened a page), and this worker writes the notification from that list with WGRemindCore.pick(): today's
+// reminder (title "Girlies reminder", a body that never names a period, a pregnancy or a baby), else the weekly news on
+// Saturday, else the daily nudge. Without that state it shows the server's text, as before.
+function idb(mode, fn) {
+  return new Promise((resolve) => {
+    try {
+      const r = indexedDB.open("wg-remind", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("kv");
+      r.onerror = () => resolve(null);
+      r.onsuccess = () => {
+        const db = r.result;
+        try {
+          const tx = db.transaction("kv", mode), q = fn(tx.objectStore("kv"));
+          tx.oncomplete = () => { db.close(); resolve(q && "result" in q ? q.result : null); };
+          tx.onerror = tx.onabort = () => { db.close(); resolve(null); };
+        } catch (e) { db.close(); resolve(null); }
+      };
+    } catch (e) { resolve(null); }
+  });
+}
+async function daily(data) {
+  if (data.kind !== "daily" || !self.WGRemindCore) return null;
+  const st = await idb("readonly", (s) => s.get("state"));
+  if (!st || st.v !== 1) return null;
+  const C = self.WGRemindCore, today = C.localIso(new Date());
+  const shown = await idb("readonly", (s) => s.get("news_shown"));
+  const n = C.pick(Object.assign({}, st, { news: st.news ? Object.assign({}, st.news, { shown: shown || "" }) : null }), today);
+  if (n.kind === "news") await idb("readwrite", (s) => s.put(today, "news_shown"));
+  return n;
+}
 self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) {}
-  const title = data.title || "Girlies";
-  event.waitUntil(self.registration.showNotification(title, {
-    body: data.body || "Today’s card is ready.",
-    icon: "/assets/img/icon-192.png",
-    badge: "/assets/img/icon-192.png",
-    data: { url: data.url || "/app/" },
-  }));
+  event.waitUntil((async () => {
+    let n = null;
+    try { n = await daily(data); } catch (e) {}
+    if (!n) n = { title: data.title || "Girlies", body: data.body || "Today’s card is ready.", url: data.url || "/app/" };
+    await self.registration.showNotification(n.title, {
+      body: n.body,
+      icon: "/assets/img/icon-192.png",
+      badge: "/assets/img/icon-192.png",
+      tag: "wg-daily",
+      data: { url: n.url || "/app/" },
+    });
+  })());
 });
 
 self.addEventListener("notificationclick", (event) => {

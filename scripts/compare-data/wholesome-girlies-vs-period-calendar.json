@@ -12,7 +12,7 @@
   "h1": "Wholesome Girlies vs Period Calendar",
   "crumb": "Wholesome Girlies vs Period Calendar",
   "kicker": "For women choosing a period tracker while trying to conceive",
-  "answer": "If you want reminders and a place to note your symptoms and moods every day, use Period Calendar. If you want to see your fertile days without signing up or seeing ads, use Wholesome Girlies. Type the day your last period started, and your fertile days show on the same screen. You can also print a list of questions for your fertility doctor, and send your husband a checklist of what he can do for his sperm health. No calendar app can tell you the exact day you ovulate, ours included. Ours counts days from your last period, and we show you the count below.",
+  "answer": "If you want a place to note your symptoms and moods every day, use Period Calendar. If you want to see your fertile days without signing up or seeing ads, use Wholesome Girlies. Type the day your last period started, and your fertile days show on the same screen. You can also print a list of questions for your fertility doctor, and send your husband a checklist of what he can do for his sperm health. No calendar app can tell you the exact day you ovulate, ours included. Ours counts days from your last period, and we show you the count below.",
   "image": {
     "src": "/assets/img/cast/fertility-amaka-calendar.jpg",
     "alt": "Illustration of Amaka looking at a calendar and her cycle app"
@@ -55,25 +55,25 @@
     },
     {
       "label": "Where are my dates kept?",
-      "wg": "They stay on your phone. The forget button clears the dates saved there.",
+      "wg": "They are saved on your phone, and in your account if you sign in. You can clear them from your phone in My settings, and delete the copy in your account at any time.",
       "other": "Its policy says it never shares the health details you enter. Google Play says no data is shared and lists what the app may collect.",
-      "wg_short": "On your phone",
+      "wg_short": "Phone, and account if you sign in",
       "other_short": "Policy says not shared",
       "kind": "even"
     },
     {
       "label": "Does it learn my cycle length?",
-      "wg": "After three periods, it averages up to your last six gaps. It skips gaps under 18 days or over 60 days as missed entries.",
+      "wg": "From your second period, it averages up to your last six gaps, with the latest counting most. It skips gaps under 18 days or over 60 days as missed entries.",
       "other": "It uses your cycle to show fertile days. Daily fertility details are part of Premium.",
-      "wg_short": "After three periods",
+      "wg_short": "From your second period",
       "other_short": "Uses your cycle",
       "kind": "even"
     },
     {
       "label": "What happens when I change phone?",
-      "wg": "Add the Girlies app to your phone's home screen, with no app store download. Save your entries in one backup file, then restore it on your new phone. Email sign-in moves your programs, streak and reading place, never your dates.",
+      "wg": "Sign in with your email on the new phone. Your dates, entries, programs and streak come back from your account. Signed out, you can move them in one backup file instead.",
       "other": "Back up your period entries to your phone or email, then restore them.",
-      "wg_short": "Move one backup file",
+      "wg_short": "Sign in with your email",
       "other_short": "Back up and restore",
       "kind": "even"
     },
@@ -95,9 +95,9 @@
     },
     {
       "label": "Can I note symptoms and get reminders?",
-      "wg": "You cannot note symptoms. Add to my calendar is a button under your result. It puts your next three periods, fertile days and likely ovulation day in your phone calendar, with a reminder 2 days before.",
+      "wg": "You cannot note symptoms. You can get a reminder 2 days before your next period, as a notification on your phone or by email, and add your next three periods to your phone calendar.",
       "other": "Yes. It sends period, fertility and pill reminders. You can note 58 symptoms and 67 moods.",
-      "wg_short": "Calendar reminders, no symptoms",
+      "wg_short": "Reminders, no symptoms",
       "other_short": "Symptoms and reminders",
       "kind": "other"
     },
@@ -121,12 +121,12 @@
       "b": "The Period Tracker and Ovulation Calculator carry no ad network. The Blueprint is the only paid item, and it is never pushed at you as a pop-up."
     },
     {
-      "h": "Your dates stay on your phone",
-      "b": "Your period dates stay on your phone. We do not receive them. Tap the forget button whenever you want to clear them."
+      "h": "Your dates are saved on your phone first",
+      "b": "Your period dates are saved on your phone. We receive them only if you sign in, so they follow you to a new phone, and you can delete them from your account at any time. You can clear them from your phone in My settings whenever you want."
     },
     {
-      "h": "Your own average, after three periods",
-      "b": "Log the first day of each period. After three, the tracker replaces the cycle length you typed with your own average, using up to your last six gaps and skipping any gap under 18 days or over 60 days as a missed log."
+      "h": "Your own average, from your second period",
+      "b": "Log the first day of each period. From the second date, the tracker replaces the cycle length you typed with your own average. It uses up to your last six gaps, counts the latest most and skips any gap under 18 days or over 60 days as a missed log. Each new date makes it more accurate."
     },
     {
       "h": "The method is on the page",
@@ -150,7 +150,7 @@
     },
     {
       "h": "Help with the wait, one week at a time",
-      "b": "The TTC Checklist gives you steps to prepare your body and life, and you tick them off as you go. The Wait Check-in lets you write one line about how the week has been, and it stays on your phone."
+      "b": "The TTC Checklist gives you steps to prepare your body and life, and you tick them off as you go. The Wait Check-in lets you write one line about how the week has been, and it is saved on your phone, and in your account when you sign in."
     },
     {
       "h": "It stays with you after you conceive",
@@ -161,7 +161,7 @@
   "other_ahead": [
     {
       "h": "You can add symptoms every day",
-      "b": "Period Calendar sends period, fertility and pill reminders from the app. You can note 58 symptoms and 67 moods. Our tools save period start dates and can put reminders in your phone calendar, but you cannot note symptoms."
+      "b": "Period Calendar sends period, fertility and pill reminders from the app. You can note 58 symptoms and 67 moods. Our tools save period start dates and remind you before your next period, but you cannot note symptoms."
     },
     {
       "h": "A deeper fertility method",
@@ -180,11 +180,11 @@
   "picks": [
     {
       "h": "Pick Period Calendar",
-      "b": "if you want reminders, daily symptom and mood logs, basal body temperature and test records, or your history already sits there."
+      "b": "if you want daily symptom and mood logs, basal body temperature and test records, or your history already sits there."
     },
     {
       "h": "Pick the Wholesome Girlies tools",
-      "b": "if you want to see your fertile days with no account, keep your dates on your phone, get reminders in your own phone calendar and have one app for pregnancy and after the birth too. No ads either."
+      "b": "if you want to see your fertile days with no sign-up, get a reminder before your next period and have one app for pregnancy and after the birth too. No ads either."
     },
     {
       "h": "Pick the Blueprint",
@@ -214,7 +214,7 @@
     },
     {
       "q": "Can Wholesome Girlies remind me before my period?",
-      "a": "Yes, through your own phone calendar. After the Period Tracker or Ovulation Calculator shows your result, tap Add to my calendar. Your next three periods, your fertile days and your likely ovulation day go into your calendar, with a reminder 2 days before. We do not send reminders by push or email."
+      "a": "Yes. After the Period Tracker shows your result, tap Yes, remind me. We send a notification to your phone, or an email, 2 days before your next period. The words on your lock screen do not name your period. You can also add your next three periods to your phone calendar, and turn reminders off any time in My settings."
     },
     {
       "q": "Does the Wholesome Girlies calculator predict better than Period Calendar?",
@@ -222,11 +222,11 @@
     },
     {
       "q": "Where do my dates go?",
-      "a": "Wholesome Girlies keeps them on your phone, and the forget button clears them. Period Calendar explains what it collects in its privacy policy and Google Play data safety page. We show both sources here."
+      "a": "Wholesome Girlies keeps them on your phone, and in your account if you sign in. You can clear them in My settings. Period Calendar explains what it collects in its privacy policy and Google Play data safety page. We show both sources here."
     },
     {
       "q": "Can I use both?",
-      "a": "Yes. Use Period Calendar to note symptoms and get reminders. Use the Wholesome Girlies tools for clinic questions, your partner's checklist and the Blueprint."
+      "a": "Yes. Use Period Calendar to note symptoms and moods. Use the Wholesome Girlies tools for clinic questions, your partner's checklist and the Blueprint."
     },
     {
       "q": "Is this medical advice?",

@@ -1,0 +1,7 @@
+{
+  "_about": "The weekly alert for new games, tools and reports (CLAUDE.md section 10, Reminders). Add one item on the day a new game, tool or research report ships. added is the release day, stage is relationships, fertility, pregnancy, postpartum, parenting or all, kind is game, tool or report, title is the name she sees, url is the clean page address. The phone shows an item to women whose saved stage matches (or all), on the Saturday within 7 days of added; the weekly email lists every item of the week. scripts/check-pages.py checks every url and field.",
+  "items": [
+    { "added": "2026-11-26", "stage": "all", "kind": "report", "title": "Who answers Nigerian women's health searches", "url": "/insights/who-answers-nigerian-womens-health-searches/" },
+    { "added": "2026-10-19", "stage": "postpartum", "kind": "tool", "title": "Night Duty Roster", "url": "/postpartum/tools/night-duty-roster" }
+  ]
+}

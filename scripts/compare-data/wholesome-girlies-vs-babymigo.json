@@ -63,9 +63,9 @@
     },
     {
       "label": "Where are my dates kept?",
-      "wg": "Your due date and weekly tracker date stay on your phone. We do not receive them.",
+      "wg": "Your due date and weekly tracker date are saved on your phone, and in your account only if you sign in.",
       "other": "Babymigo says it may ask for your due date, location, phone number and email. Its words appear below.",
-      "wg_short": "On your phone",
+      "wg_short": "Phone, and account if you sign in",
       "other_short": "Babymigo may ask",
       "kind": "win"
     },
@@ -129,8 +129,8 @@
       "b": "The pregnancy tools open with no sign-in and no payment step. The Birth Plan Builder makes a one-page birth plan for your midwife or doctor. The Hospital Bag Checklist covers your hospital bag. The Newborn Essentials Checklist lists baby essentials. The Plan opens with the email you paid with."
     },
     {
-      "h": "Your dates stay on your phone",
-      "b": "Your date stays on your phone when you use the due date calculator or weekly tracker. We do not receive it."
+      "h": "Your dates are saved on your phone first",
+      "b": "Your date is saved on your phone when you use the due date calculator or weekly tracker, and in your account only if you sign in. You can delete it from your account at any time."
     },
     {
       "h": "Questions to print for the clinic",
@@ -138,7 +138,7 @@
     },
     {
       "h": "A new phone, and no data needed",
-      "b": "Save a backup puts your saved entries in one file. Restore a backup moves that file to a new phone. Email sign-in moves your programs and streak, the count of days you use Wholesome Girlies in a row. It never moves your dates."
+      "b": "Sign in with your email on a new phone and your saved dates, programs and streak come back from your account. Once the app is on your home screen, the tools work with no data."
     },
     {
       "h": "Something short for your pregnancy week",
@@ -172,7 +172,7 @@
     },
     {
       "h": "Pick the Wholesome Girlies tools",
-      "b": "if you want a due date, a week by week view and questions for your visit with no account, and your dates on your phone."
+      "b": "if you want a due date, a week by week view and questions for your visit with no sign-up."
     },
     {
       "h": "Pick The First Pregnancy Plan",

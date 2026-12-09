@@ -54,8 +54,10 @@ const typeAndSave = async (page, inputSel, formSel, v) => {
   await page.$eval(inputSel, (e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, v);
   await page.$eval(formSel + ' button[type=submit]', (b) => b.click()); await wait(300);
 };
-// The only place on the app home to type a name is under "Back up or restore" (the ask card is gone; the capture takes the name with an email).
-const saveName = async (page, v) => { await page.$eval('.app-backup-next', (d) => { d.open = true; }); await typeAndSave(page, '#appNameInput', '#appNameForm', v); };
+// The only place to type a name is My settings > Account (the ask card is gone; the capture takes the name with an email).
+const openAccount = async (page) => { if (!(await page.$('#wgsetName'))) { await page.evaluate(() => WGRemind.settings('account')); await wait(900); } };
+const saveName = async (page, v) => { await openAccount(page); await typeAndSave(page, '#wgsetName', '.wgset-nameform', v); };
+const removeLink = (page, click) => page.evaluate((click) => { const b = [...document.querySelectorAll('.wgset-name .wgset-link')].find((x) => /Remove my name/.test(x.textContent)); if (b && click) b.click(); return !!b; }, !!click);
 const setName = (page, name) => page.evaluate((k, n) => localStorage.setItem(k, JSON.stringify({ v: 1, name: n, asked: true })), KEY, name);
 const answerGirlsGirl = async (page) => {
   await page.evaluate(() => { for (let i = 0; i < 10; i++) { const r = document.querySelector('input[name="s' + i + '"][value="0"]'); if (r) r.checked = true; } readFriend(); });
@@ -74,13 +76,14 @@ const GG = '/relationships/tools/girls-girl-quiz';
     ok('first open: the app home has no name ask card', !(await page.$('#appAsk')) && !(await page.$('#appAskForm')));
     ok('first open: the greeting has no name yet', (await text(page, '#appTitle')) === 'You are set');
     ok('first open: nothing is stored before she gives a name', (await store(page, KEY)) === null);
-    ok('first open: the name field is capped at 30 characters', (await page.$eval('#appNameInput', (e) => e.maxLength)) === 30);
+    await openAccount(page);
+    ok('first open: the name field in My settings is capped at 30 characters', (await page.$eval('#wgsetName', (e) => e.maxLength)) === 30);
     await shot(page, 'name-1-first-open');
     await saveName(page, '  ' + NAME + '  ');
     const st = await jstore(page, KEY);
     ok('save: stored as one entry with the name and the asked flag', st && st.v === 1 && st.name === NAME && st.asked === true, JSON.stringify(st));
     ok('save: the greeting uses the name', (await text(page, '#appTitle')) === 'You are set, ' + NAME);
-    ok('save: a message says it is saved on this phone', /saved on this phone/i.test(await text(page, '#appMsg')));
+    ok('save: a message says it is saved', /^Saved\./.test(await text(page, '.wgset-msg')));
     await shot(page, 'name-2-saved-first-open');
     await reload(page);
     ok('reload: the greeting reads "Welcome back, <name>"', (await text(page, '#appTitle')) === 'Welcome back, ' + NAME, await text(page, '#appTitle'));
@@ -90,38 +93,38 @@ const GG = '/relationships/tools/girls-girl-quiz';
     await page._ctx.close();
   }
 
-  // ── 2. the app home never asks; she can still add a name under Back up or restore ──
+  // ── 2. the app home never asks; she can still add a name in My settings ──
   {
     const page = await newPage({ tag: 'skip' });
     await go(page, '/app/?preview=installed');
     ok('no ask: the app home shows no name card and stores nothing', !(await page.$('#appAsk')) && (await store(page, KEY)) === null);
     await reload(page); await go(page, '/app/?preview=installed');
     ok('no ask: after a reload there is still none, and the greeting has no name', !(await page.$('#appAsk')) && (await text(page, '#appTitle')) === 'Welcome back');
-    ok('no ask: she can add a name under Back up or restore', await page.evaluate(() => { const f = document.getElementById('appNameForm'); return !!f && !!f.closest('details'); }));
-    ok('no ask: Remove my name is hidden when no name is saved', !(await shown(page, '#appNameRemove')) || await page.$eval('#appNameRemove', (e) => e.hidden));
+    await page.$eval('#appSettings', (b) => b.click()); await wait(900);
+    await page.$eval('[data-wgset-go="account"]', (b) => b.click()); await wait(300);
+    ok('no ask: she can add a name in My settings, from the app home row', !!(await page.$('.wgset-sheet #wgsetName')));
+    ok('no ask: Remove my name is not offered when no name is saved', !(await removeLink(page)));
     await page._ctx.close();
   }
 
-  // ── 3. edit and remove under Back up or restore ───────────────────────
+  // ── 3. edit and remove in My settings ─────────────────────────────────
   {
     const page = await newPage({ tag: 'edit' });
     await go(page, '/app/?preview=installed');
     await saveName(page, NAME);
-    await page.$eval('.app-backup-next', (d) => { d.open = true; });
-    ok('edit: the closing area holds her name field, filled in', (await page.$eval('#appNameInput', (e) => e.value)) === NAME);
-    ok('edit: the closing area says it goes into the backup', /It goes into your backup, so it comes back when you restore/.test(await page.$eval('.app-backup-next', (e) => e.textContent)));
-    await shot(page, 'name-4-edit-closing-area');
-    await typeAndSave(page, '#appNameInput', '#appNameForm', 'Bola');
+    ok('edit: My settings holds her name field, filled in', (await page.$eval('#wgsetName', (e) => e.value)) === NAME);
+    await shot(page, 'name-4-edit-settings');
+    await typeAndSave(page, '#wgsetName', '.wgset-nameform', 'Bola');
     ok('edit: a new name replaces the old one at once', (await jstore(page, KEY)).name === 'Bola' && (await text(page, '#appTitle')) === 'You are set, Bola', await text(page, '#appTitle'));
-    ok('edit: the message says it is saved on this phone', /saved on this phone/i.test(await text(page, '#appMsg')));
-    ok('edit: Remove my name shows', await shown(page, '#appNameRemove'));
-    await page.$eval('#appNameRemove', (b) => b.click()); await wait(300);
+    ok('edit: the message says it is saved', /^Saved\./.test(await text(page, '.wgset-msg')));
+    await page.evaluate(() => WGRemind.settings('account')); await wait(400);
+    ok('edit: Remove my name shows', await removeLink(page));
+    await removeLink(page, true); await wait(300);
     const st = await jstore(page, KEY);
     ok('remove: the name is gone, the asked flag stays', st && st.name === '' && st.asked === true, JSON.stringify(st));
     ok('remove: the greeting drops the name', (await text(page, '#appTitle')) === 'You are set');
-    ok('remove: the message says it is removed from this phone', /removed from this phone/.test(await text(page, '#appMsg')));
     await reload(page);
-    await typeAndSave(page, '#appNameInput', '#appNameForm', '   ');
+    await saveName(page, '   ');
     ok('edit: a blank field saves nothing', (await jstore(page, KEY)).name === '');
     await page._ctx.close();
   }
@@ -287,7 +290,7 @@ const GG = '/relationships/tools/girls-girl-quiz';
     await go(page, '/app/?preview=installed');
     ok('blocked: the app home still loads', /^(You are set|Welcome back)$/.test(await text(page, '#appTitle')));
     await saveName(page, NAME);
-    ok('blocked: Save says it could not save, and does not claim it did', /could not save/.test(await text(page, '#appMsg')) && !(await text(page, '#appTitle')).includes(NAME));
+    ok('blocked: Save says it could not save, and does not claim it did', /could not save/.test(await text(page, '.wgset-msg')) && !(await text(page, '#appTitle')).includes(NAME));
     await go(page, '/programs/first-pregnancy-plan/thank-you');
     ok('blocked: a program home still loads with its normal heading', (await text(page, '.ph-top h1')) === 'Your Plan, your community and your tools are all here.');
     await go(page, GG); await answerGirlsGirl(page);

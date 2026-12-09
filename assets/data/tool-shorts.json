@@ -145,8 +145,8 @@
     "home": "Enter your last period date to see your next three periods."
    },
    "brief": "The Trying-to-Conceive Blueprint/01 - Tool Short - Period Tracker.md",
-   "captured_at": "2026-10-10",
-   "tool_fingerprint": "910a011331424fb0",
+   "captured_at": "2026-12-07",
+   "tool_fingerprint": "5c17156098e6f54b",
    "source_render": "The Trying-to-Conceive Blueprint/01 - Period Tracker 9x16.mp4"
   },
   "ovulation-calculator": {
@@ -162,8 +162,8 @@
     "home": "Enter your last period date and cycle length to see your fertile window."
    },
    "brief": "The Trying-to-Conceive Blueprint/02 - Tool Short - Ovulation Calculator.md",
-   "captured_at": "2026-10-10",
-   "tool_fingerprint": "ee840f5b42f6d10e",
+   "captured_at": "2026-12-07",
+   "tool_fingerprint": "c228000bfcf307bd",
    "source_render": "The Trying-to-Conceive Blueprint/02 - Ovulation Calculator 9x16.mp4"
   },
   "ttc-checklist": {
@@ -455,7 +455,7 @@
    "video": "/assets/video/tool-shorts/mind-check-in.mp4",
    "poster": "/assets/img/tool-shorts/mind-check-in.webp",
    "sales_line": {
-    "home": "Write how your week has been. It stays on your phone."
+    "home": "Write how your week has been. Only you see it."
    },
    "brief": "The 6-Week Postpartum Reset/06 - Tool Short - Mind Check-in.md",
    "captured_at": "2026-11-06",
@@ -492,8 +492,8 @@
     "home": "Choose an origin, see what each name means and create your naming card."
    },
    "brief": "The First Baby Playbook/01 - Tool Short - Baby Name Explorer.md",
-   "captured_at": "2026-11-06",
-   "tool_fingerprint": "1b53d07afbf77938",
+   "captured_at": "2026-12-07",
+   "tool_fingerprint": "9c8deed60a1c0d69",
    "source_render": "The First Baby Playbook/01 - Baby Name Explorer 9x16.mp4"
   },
   "feeding-sleep-tracker": {
@@ -544,8 +544,8 @@
     "home": "Enter your baby's date of birth to see every visit."
    },
    "brief": "The First Baby Playbook/04 - Tool Short - Vaccination Tracker.md",
-   "captured_at": "2026-10-10",
-   "tool_fingerprint": "f9a138fefcd4e075",
+   "captured_at": "2026-12-07",
+   "tool_fingerprint": "c67ebb77ad251ff4",
    "source_render": "The First Baby Playbook/04 - Vaccination Tracker 9x16.mp4"
   },
   "first-foods-planner": {

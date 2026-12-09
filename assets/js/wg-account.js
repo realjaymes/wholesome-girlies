@@ -33,6 +33,8 @@
     }
     var back = $('appBackupSub'); if (back) back.textContent = WGAccess.signedIn() ? 'Your tool entries' : 'Your name and your entries';
     var nameBox = $('appNameBlock'); if (nameBox) nameBox.hidden = WGAccess.signedIn();
+    // A woman whose entries sync (signed in and said yes) has no use for the backup file, so the box goes. Everyone else keeps it.
+    var box = $('appBackupBox'); if (box) box.hidden = !!(WGAccess.signedIn() && w.WGSync && w.WGSync.consented());
     var a = $('appBackupAcct'), v = $('appBackupVisitor'); if (a) a.hidden = !WGAccess.signedIn(); if (v) v.hidden = WGAccess.signedIn();
     var card = $('appSigninCard'); if (card && WGAccess.signedIn()) card.hidden = true;
   }
@@ -65,7 +67,21 @@
       var out = el('button', 'btn btn-ghost', 'Sign out of this phone'); out.type = 'button';
       out.addEventListener('click', function () { out.disabled = true; WGAccess.signout().then(function () { location.reload(); }); });
       inn.appendChild(out);
-      inn.appendChild(el('p', 'small', 'Signing out never deletes your tool entries. They stay on this phone.'));
+      if (w.WGSync && !w.WGSync.consented()) {
+        inn.appendChild(el('p', 'small', 'Your tool entries are saved on this phone. Keep them in your account too, and they come back on any phone you sign in on.'));
+        var keep = el('button', 'btn btn-ghost', 'Keep my entries in my account'); keep.type = 'button';
+        keep.addEventListener('click', function () { w.WGSync.consent(true); keep.disabled = true; keep.textContent = 'Kept in your account'; });
+        inn.appendChild(keep);
+      } else inn.appendChild(el('p', 'small', 'Your tool entries are kept in your account, so they come back on any phone you sign in on. Signing out never deletes them.'));
+      var dl = el('button', 'btn btn-ghost', 'Delete my entries from my account'); dl.type = 'button';
+      var dm = el('p', 'small', ''); dm.setAttribute('role', 'status');
+      dl.addEventListener('click', function () {
+        if (!w.WGSync) return;
+        if (!w.confirm('Delete your tool entries from your account? They stay on the phones that already have them, and they are no longer kept for any new phone.')) return;
+        dl.disabled = true;
+        w.WGSync.wipe().then(function (r) { dl.disabled = false; dm.textContent = r && r.ok ? 'Your entries are deleted from your account.' : 'We could not delete them. Check your connection and try again.'; });
+      });
+      inn.appendChild(dl); inn.appendChild(dm);
       var cl = el('button', 'link', 'Close'); cl.type = 'button'; cl.addEventListener('click', close); var c = el('p', 'center'); c.appendChild(cl); inn.appendChild(c);
     });
   }
@@ -94,7 +110,7 @@
         notify.addEventListener('click', function () { cfg.onSkip(); d.dispatchEvent(new CustomEvent('wg:notify-optin', { detail: { surface: 'make_it_yours' } })); });
         parts.push(notify, skip);
       }
-      var fine = el('p', 'small center'); fine.appendChild(d.createTextNode('We use your email to sign you in. What you type into tools stays on your phone. '));
+      var fine = el('p', 'small center'); fine.appendChild(d.createTextNode('We use your email to sign you in. What you save in tools is kept on your phone, and in your account once you sign in. '));
       var pl = el('a', '', 'Privacy'); pl.href = '/legal/privacy'; fine.appendChild(pl); parts.push(fine);
       parts.forEach(function (x) { f.appendChild(x); }); inn.appendChild(f);
       f.addEventListener('submit', function (ev) {
@@ -147,7 +163,7 @@
   function makeItYours() {
     var o = sheet(function (inn) {
       flow(inn, { title: 'Make the app yours', lead: 'Save your name, streak and reading place to your account. They come back when you sign in on a new phone.', btn: 'Save my progress', extras: true,
-        onSkip: function () { set(SKIP, '1'); close(); }, surface: 'app_first_open', doneTitle: 'You are in', doneBody: 'Your account now keeps your name, streak and reading place, and they come back on any phone you sign in on. What you type into tools stays on this phone.' });
+        onSkip: function () { set(SKIP, '1'); close(); }, surface: 'app_first_open', doneTitle: 'You are in', doneBody: 'Your account now keeps your name, streak and reading place, and they come back on any phone you sign in on. What you save in tools is kept on this phone, and in your account so it comes back on any phone you sign in on.' });
     });
     o._dismiss = function () { set(SKIP, '1'); close(); };
   }
@@ -160,7 +176,7 @@
       card.appendChild(el('p', 'eyebrow', 'Keep your progress'));
       var inn = el('div'); card.appendChild(inn);
       flow(inn, { title: 'Keep your progress on any phone', lead: 'Add your name and email. Your streak and reading place come back on any phone you sign in on.', btn: 'Save my progress', focus: false, surface: 'app_home_capture',
-        doneTitle: 'You are in', doneBody: 'Your streak and reading place now come back on any phone you sign in on. What you type into tools stays on this phone, so save a backup under Back up or restore before you change phones.' });
+        doneTitle: 'You are in', doneBody: 'Your streak and reading place now come back on any phone you sign in on. What you save in tools is kept on this phone, and in your account so it comes back on any phone you sign in on.' });
       host.appendChild(card);
     }
   }
@@ -170,6 +186,9 @@
     if (host) host.addEventListener('click', function (e) { if (WGAccess.signedIn()) { e.preventDefault(); accountSheet(); } });
     row();
     d.addEventListener('wg:account', row);
+    d.addEventListener('wg:sync-consent', row);
+    // "Add your email" under a first save (wg-sync.js) lands here and opens the account sheet.
+    if (/[?&]keep=1\b/.test(w.location.search) && !WGAccess.signedIn()) setTimeout(makeItYours, 600);
     var standalone = w.WGApp && WGApp.standalone;
     var hint = ''; try { hint = w.sessionStorage.getItem('wg_home_hint') || ''; } catch (e) {}
     // The installed iPhone app keeps its own storage, so a program signed in to in Safari is not open inside it yet.

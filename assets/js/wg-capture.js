@@ -12,10 +12,10 @@
  * (stage is health data). The analytics event is capture_submit with capture_point and nothing else.
  * wg_capture_v1 = {"v":1,"lists":["stage_weekly:pregnancy","games"],"bar":<ms>} holds list names and the time the guide bar was
  * closed. It never holds an email. A list she already joined on this phone never shows its card again.
- * The Period Tracker's card is a reminder for everyone ("Remind me 2 days before my next period", a calendar file of her next three
- * periods); its weekly email for women trying for a baby opens from a link inside that card.
- * Date based reminders by email or push are not built (a decision for James and the lawyer). The calendar file is different:
- * it is made on her phone, by this script, and downloaded or opened there. Nothing is sent anywhere.
+ * The Period Tracker's card is the reminder card for everyone. Date reminders by notification and email live in wg-remind.js,
+ * which takes over this card's top (WGRemind.fill) and offers the weekly email about her cycle (list cycle_weekly, never about
+ * conceiving); the calendar file of her next three periods becomes its "Or add the dates to my calendar" link. The calendar file is made on her phone, by this
+ * script, and downloaded or opened there. Nothing is sent anywhere.
  * Quiet pages (loss, mental health, warning signs) show none of it. Text goes in with textContent, never innerHTML.
  */
 (function (w, d) {
@@ -63,16 +63,23 @@
 
   // ── the form ────────────────────────────────────────────────────────────
   var CONSENT = 'I agree that Wholesome Girlies keeps my stage to send me these emails. Stop any time.';
+  var CYCLE_CONSENT = 'I agree that Wholesome Girlies keeps my email, and the fact that I track my period, to send me these emails. Stop any time.';
+  // Her email when she is signed in, so no form asks her to type it again. Localhost: ?acct=<email> shows this view.
+  function knownEmail() {
+    if (/^(localhost|127\.0\.0\.1)$/.test(w.location.hostname)) { var m = /[?&]acct=([^&]+)/.exec(w.location.search); if (m) return decodeURIComponent(m[1]); }
+    try { var c = JSON.parse(w.localStorage.getItem('wg_account_v1') || 'null'), e = c && c.account && c.account.email; return typeof e === 'string' && w.localStorage.getItem('wg_session_v1') ? e : ''; } catch (x) { return ''; }
+  }
   // opts: list, source, stage (for stage_weekly), token (the list name remembered), button, onDone
   function form(opts) {
     style();
     var f = mk('form', 'wgc-form'); f.noValidate = true; f.setAttribute('data-capture', opts.source);
-    var em = mk('input'); em.type = 'email'; em.name = 'email'; em.autocomplete = 'email'; em.placeholder = 'you@gmail.com'; em.setAttribute('aria-label', 'Your email'); em.required = true;
+    var known = knownEmail(), em = mk('input'); em.type = 'email'; em.name = 'email'; em.autocomplete = 'email'; em.placeholder = 'you@gmail.com'; em.setAttribute('aria-label', 'Your email'); em.required = true;
+    if (known) { em.type = 'hidden'; em.value = known; f.appendChild(mk('p', 'muted wgc-known', 'We will send it to ' + known + '.')); }
     f.appendChild(em);
     var tick = null;
-    if (opts.stage) {
+    if (opts.stage || opts.consent) {
       var lab = mk('label', 'wgc-consent'); tick = mk('input'); tick.type = 'checkbox'; tick.required = true;
-      lab.appendChild(tick); var sp = mk('span', '', CONSENT + ' '); var a = mk('a', '', 'How we handle health data'); a.href = '/legal/consumer-health-data'; sp.appendChild(a); lab.appendChild(sp);
+      lab.appendChild(tick); var sp = mk('span', '', (opts.consent || CONSENT) + ' '); var a = mk('a', '', 'How we handle health data'); a.href = '/legal/consumer-health-data'; sp.appendChild(a); lab.appendChild(sp);
       f.appendChild(lab);
     }
     var bt = mk('button', 'btn btn-primary', opts.button); bt.type = 'submit'; f.appendChild(bt);
@@ -80,7 +87,7 @@
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var v = em.value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { msg.hidden = false; msg.textContent = 'Please type your email address.'; em.focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { msg.hidden = false; msg.textContent = 'Please type your email address.'; if (!known) em.focus(); return; }
       if (tick && !tick.checked) { msg.hidden = false; msg.textContent = 'Please tick the box to agree.'; return; }
       bt.disabled = true; msg.hidden = false; msg.textContent = 'Sending.';
       var body = { email: v, list: opts.list, consent: true, source: opts.source };
@@ -101,7 +108,7 @@
   // ── 1. under a tool result: the weekly email for her stage ──────────────
   var WEEKLY = {
     '/pregnancy/tools/due-date-calculator': ['pregnancy', 'due_date_result', 'Your pregnancy, one email a week', 'What changes this week for you and your baby, which tools help, and when to see a doctor.', 'Your due date stays on this phone. Each email links back here, and the app shows your exact week.'],
-    '/fertility/tools/period-tracker': ['fertility', 'period_result', 'Trying for a baby, one email a week', 'What to look at each week while you try, which tools help, and when to see a doctor.', 'Your dates stay on this phone. Each email links back here.'],
+    '/fertility/tools/period-tracker': ['', 'period_result', 'Get one email a week about your cycle', 'What is normal, what to check, and when to see a doctor.', 'Your dates stay on this phone. Each email links back here.'], // cycle_weekly: about her cycle, never about conceiving
     '/fertility/tools/ovulation-calculator': ['fertility', 'ovulation_result', 'Trying for a baby, one email a week', 'What to look at each week while you try, which tools help, and when to see a doctor.', 'Your dates stay on this phone. Each email links back here.'],
     '/postpartum/tools/recovery-timeline-calculator': ['postpartum', 'recovery_result', 'Your recovery, one email a week', 'What changes in your recovery this week, which tools help, and when to see a doctor.', 'Your delivery date stays on this phone. Each email links back here.'],
     '/parenting/tools/vaccination-tracker': ['parenting', 'vaccination_result', 'Your baby, one email a week', 'What to look at as your baby grows, which tools help, and when to see a doctor.', 'Your baby’s date of birth stays on this phone. Each email links back here.'],
@@ -145,23 +152,31 @@
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wholesome Girlies//Reminders//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'].concat(events, ['END:VCALENDAR']).join('\r\n') + '\r\n';
   }
   function deliver(text) {
-    var ios = A ? A.ios : /iPhone|iPad|iPod/.test(w.navigator.userAgent), standalone = A ? A.standalone : false;
-    if (ios && standalone) { w.location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(text); return; } // the installed iPhone app: a blob link does not open there
+    var ios = A ? A.ios : /iPhone|iPad|iPod/.test(w.navigator.userAgent);
+    if (ios) { w.location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(text); return; } // iPhone hands a data: calendar file to Calendar; a blob link can open nothing
     var u = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
-    if (ios) { w.location.href = u; return; } // iPhone Safari hands a calendar file to Calendar
     var a = mk('a'); a.href = u; a.download = 'wholesome-girlies-reminders.ics'; d.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
   }
   function calButton(periodsOnly) {
     var wrap = mk('div', 'wgc-cal'), b = mk('button', 'btn btn-ghost', 'Add to my calendar'); b.type = 'button'; b.setAttribute('data-wgc-cal', '1');
-    b.addEventListener('click', function () {
-      var lmp = (d.getElementById('lmp') || {}).value, cs = w.WGStage && w.WGStage.fertility ? w.WGStage.fertility.effectiveCycle() : null;
-      var cyc = cs && cs.source === 'average' ? cs.days : parseInt((d.getElementById('cyc') || {}).value, 10) || 28;
-      var text = ics(lmp, cyc, periodsOnly); if (!text) return;
-      deliver(text); push({ event: 'calendar_add' });
-    });
-    wrap.appendChild(b); wrap.appendChild(mk('p', 'wgc-note', 'Your phone makes the file. Nothing is sent to us.'));
+    var note = mk('p', 'wgc-note', 'Your phone makes the file. Nothing is sent to us.');
+    b.addEventListener('click', function () { var r = addCal(periodsOnly); if (r) note.textContent = r; });
+    wrap.appendChild(b); wrap.appendChild(note);
     return wrap;
+  }
+  // Makes the calendar file from the dates on the page and hands it to the phone. Returns a line to show her.
+  function addCal(periodsOnly) {
+    // On a tool page the form decides; anywhere else (My settings, the app) the dates saved on this phone do.
+    var F = w.WGStage && w.WGStage.fertility, saved = F ? F.read() : { lmp: '', cycle: 0 }, cs = F ? F.effectiveCycle() : null;
+    var lmpEl = d.getElementById('lmp'), cycEl = d.getElementById('cyc');
+    var lmp = (lmpEl && lmpEl.value) || saved.lmp;
+    var cyc = cs && cs.source === 'average' ? cs.days : (cycEl && parseInt(cycEl.value, 10)) || saved.cycle || 28;
+    var text = ics(lmp, cyc, periodsOnly);
+    if (!text) return lmpEl ? 'Add the first day of your last period above, then try again.' : 'Add the first day of your last period in the Period Tracker first.';
+    deliver(text); push({ event: 'calendar_add' });
+    var ios = A ? A.ios : /iPhone|iPad|iPod/.test(w.navigator.userAgent);
+    return ios ? 'Tap Add All in the Calendar screen that opens.' : 'Your calendar file is in your downloads. Open it to add the dates.';
   }
   // The Period Tracker: many women track their period to plan their family or to know when it comes, not to conceive,
   // so the card under the result is a reminder for everyone. The weekly email for women trying for a baby sits behind a link.
@@ -171,19 +186,20 @@
     c.appendChild(mk('h3', '', 'Remind me 2 days before my next period'));
     c.appendChild(mk('p', 'muted', 'Your phone adds your next three periods to its calendar, each with a reminder 2 days before.'));
     c.appendChild(calButton(true));
-    var token = 'stage_weekly:' + cfg[0];
+    var token = 'cycle_weekly';
     if (!joined(token)) {
-      var more = mk('p', 'wgc-more'), b = mk('button', 'link', 'Trying for a baby? Get the weekly email'); b.type = 'button'; b.setAttribute('data-wgc-more', '1');
+      var more = mk('p', 'wgc-more'), b = mk('button', 'link', 'Get one email a week about your cycle'); b.type = 'button'; b.setAttribute('data-wgc-more', '1');
       b.addEventListener('click', function () {
         var box = mk('div', 'wgc-weekly'); box.setAttribute('data-wgc', 'weekly');
         box.appendChild(mk('h3', '', cfg[2])); box.appendChild(mk('p', 'muted', cfg[3]));
-        box.appendChild(form({ list: 'stage_weekly', source: cfg[1], stage: cfg[0], token: token, button: 'Send me the weekly email', done: 'Thank you. Check your email to finish.' }));
+        box.appendChild(form({ list: 'cycle_weekly', source: cfg[1], token: token, consent: CYCLE_CONSENT, button: 'Send me the weekly email', done: 'Thank you. Check your email to finish.' }));
         box.appendChild(mk('p', 'wgc-note', cfg[4]));
         more.replaceWith(box);
         var em = box.querySelector('input[type=email]'); if (em) em.focus();
       });
       more.appendChild(b); c.appendChild(more);
     }
+    if (w.WGRemind && w.WGRemind.fill) w.WGRemind.fill(c); // the reminder offer leads the card; the calendar file stays as its fallback
     return c;
   }
   function resultCards() {
@@ -226,7 +242,7 @@
       if (done) return clearInterval(timer);
       if (d.visibilityState === 'visible' && Date.now() - last < 15000) active++;
       if (active >= need && past) {
-        if (d.documentElement.classList.contains('show--consent') || d.querySelector('.wg-app-bar,.wgs-sheet')) return; // wait while something else is open
+        if (d.documentElement.classList.contains('show--consent') || d.querySelector('.wg-app-bar,.wgs-sheet,.wgset-sheet.on')) return; // wait while something else is open
         done = true; clearInterval(timer); show();
       }
     }, 1000);
@@ -338,7 +354,7 @@
 
   // ── 6. the streak reminder sheet, at day 3 ──────────────────────────────
   function reminderSheet() {
-    if (quiet() || joined('streak_reminder') || (jr(PUSHK) || {}).on || d.querySelector('.wgc-sheet')) return;
+    if (quiet() || joined('streak_reminder') || (jr(PUSHK) || {}).on || (w.WGRemind && w.WGRemind.on()) || d.querySelector('.wgc-sheet,.wgr-sheet')) return; // reminders already send one notification a day
     style();
     var ov = mk('div', 'wgc-sheet'), box = mk('div', 'wgc-in'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     box.appendChild(mk('h3', '', 'Keep your 3-day streak'));
@@ -363,5 +379,5 @@
   function boot() { resultCards(); guideBar(); gameCapture(); desktopCard(); pushSeen(); }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
 
-  w.WGCapture = { form: form, ics: ics, enablePush: enablePush, pushOK: pushOK, reminderSheet: reminderSheet, joined: joined };
+  w.WGCapture = { form: form, ics: ics, addCal: addCal, knownEmail: knownEmail, enablePush: enablePush, pushOK: pushOK, reminderSheet: reminderSheet, joined: joined };
 })(window, document);

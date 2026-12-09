@@ -51,13 +51,13 @@
     {
       "label": "Where are my dates kept?",
       "cells": [
-        "Only on your phone",
+        "On your phone first, and in your account if you sign in",
         "On Flo's servers, encrypted. Flo says it never sells them.",
         "On servers in the European Union, encrypted. Clue says it never sells them.",
         "You can delete all data in one click. On Android it backs up to your Google account."
       ],
       "cells_short": [
-        "On your phone",
+        "On your phone first",
         "On Flo's servers",
         "On European Union servers",
         "Back up with Google"
@@ -105,13 +105,13 @@
     {
       "label": "Can I note symptoms and get reminders?",
       "cells": [
-        "You cannot note symptoms. Add to my calendar is a button under your result. It puts your next three periods and fertile days in your phone calendar, with a reminder 2 days before.",
+        "You cannot note symptoms. You can get a reminder 2 days before your next period, as a notification on your phone or by email, and add your next three periods to your phone calendar.",
         "Logs 70+ symptoms and sends reminders.",
         "Tracks 200+ factors and sends period and pill reminders.",
         "Sends period, fertility and pill reminders, and logs symptoms and moods."
       ],
       "cells_short": [
-        "Calendar reminders, no symptoms",
+        "Reminders, no symptoms",
         "70+ symptoms and reminders",
         "200+ factors and reminders",
         "Symptoms, moods and reminders"
@@ -177,11 +177,11 @@
       "key": "wg",
       "name": "Wholesome Girlies",
       "label": "Best if you are trying to conceive and want a plan",
-      "suits": "You want to see your fertile days without signing up, keep your dates on your phone, and go to the clinic with your questions ready.",
+      "suits": "You want to see your fertile days without signing up, get a reminder before your next period, and go to the clinic with your questions ready.",
       "can": [
         "Type the day your last period started and see your fertile days on the same screen.",
-        "Log the first day of each period. After three, it works out your own cycle length.",
-        "Tap Add to my calendar to put your next periods and fertile days in your phone calendar, with a reminder 2 days before.",
+        "Log the first day of each period. From the second, it works out your own cycle length.",
+        "Tap Yes, remind me for a reminder 2 days before your next period, by notification or email, or add the dates to your phone calendar.",
         "Print a list of questions for your fertility doctor.",
         "Send your husband a checklist of what he can do for his sperm health.",
         "Add the Girlies app to your home screen straight from our page, with no app store download. Once it is added, the tools work even when you have no data.",
@@ -257,7 +257,7 @@
   "faq": [
     {
       "q": "Which period tracker app is best in Nigeria?",
-      "a": "It depends on the job. Flo and Period Calendar rank 1 and 2 in the Nigerian App Store chart and track daily. Wholesome Girlies suits a woman trying to conceive who wants no account, dates on her phone and a plan for the clinic."
+      "a": "It depends on the job. Flo and Period Calendar rank 1 and 2 in the Nigerian App Store chart and track daily. Wholesome Girlies suits a woman trying to conceive who wants no sign-up, a reminder before her period and a plan for the clinic."
     },
     {
       "ref": "flo_price"

@@ -12,7 +12,7 @@
   "h1": "Flo alternatives in Nigeria",
   "crumb": "Flo alternatives in Nigeria",
   "kicker": "For Nigerian women who want another option beside Flo",
-  "answer": "If you are trying to conceive and want to see your fertile days without signing up, choose Wholesome Girlies. If you want reminders and years of period dates in one app, choose Period Calendar. If you like reading expert-written guides beside your tracker, choose Clue. If you want one app that stays with you through pregnancy and after the birth, choose Ovia. No app here can tell you the exact day you ovulate from dates alone.",
+  "answer": "If you are trying to conceive and want to see your fertile days without signing up, choose Wholesome Girlies. If you want years of period dates in one app, choose Period Calendar. If you like reading expert-written guides beside your tracker, choose Clue. If you want one app that stays with you through pregnancy and after the birth, choose Ovia. No app here can tell you the exact day you ovulate from dates alone.",
   "image": {
     "src": "/assets/img/cast/fertility-amaka-planner.jpg",
     "alt": "Illustration of Amaka reading a planner at the kitchen table"
@@ -23,13 +23,13 @@
       "rank": 1,
       "name": "Wholesome Girlies",
       "label": "Best if you are trying to conceive and want a plan",
-      "suits": "You want to see your fertile days without signing up, keep your dates on your phone, and go to the clinic with your questions ready.",
+      "suits": "You want to see your fertile days without signing up, get a reminder before your next period, and go to the clinic with your questions ready.",
       "price": "The tools need no card. The Blueprint is one payment of ₦5,700 early-bird (₦13,700 standard), or $12 early-bird ($27 standard) abroad. There is no subscription and nothing to cancel.",
       "rating": "No app store needed",
       "can": [
         "Type the day your last period started and see your fertile days on the same screen.",
-        "Log the first day of each period. After three, it works out your own cycle length.",
-        "Tap Add to my calendar to put your next periods and fertile days in your phone calendar, with a reminder 2 days before.",
+        "Log the first day of each period. From the second, it works out your own cycle length.",
+        "Tap Yes, remind me for a reminder 2 days before your next period, by notification or email, or add the dates to your phone calendar.",
         "Print a list of questions for your fertility doctor.",
         "Send your husband a checklist of what he can do for his sperm health.",
         "Add the Girlies app to your home screen straight from our page, with no app store download. Once it is added, the tools work even when you have no data.",
@@ -134,7 +134,7 @@
     },
     {
       "q": "Which alternative is best for trying to conceive?",
-      "a": "Choose Wholesome Girlies if you want clinic questions and a partner checklist. Choose Clue for expert-written guides. Choose Period Calendar for reminders and years of saved dates."
+      "a": "Choose Wholesome Girlies if you want clinic questions and a partner checklist. Choose Clue for expert-written guides. Choose Period Calendar for years of saved dates."
     },
     {
       "q": "Do these apps predict ovulation accurately?",

@@ -197,6 +197,11 @@ for p in PAGES:
     for a in CONSENT_ASSETS:
         if a not in s:
             fail(p, f"consent banner asset missing: {a}")
+    # The privacy promise (CLAUDE.md section 2): entries are saved on the phone, and in her account when she signs in.
+    if re.search(r"Saved only on this phone|nothing is sent to us|never on a server", s, re.I):
+        fail(p, 'old privacy promise: say "Saved on this phone, and in your account when you sign in." (CLAUDE.md section 2)')
+    if "wg-sync.js" not in s:
+        fail(p, "entry sync script missing: run python3 scripts/add-app-tags.py")
     if 'data-cc="show-preferencesModal"' not in s:
         fail(p, 'footer is missing the "Privacy choices" link')
 

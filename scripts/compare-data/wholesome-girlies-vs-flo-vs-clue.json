@@ -16,7 +16,7 @@
   "h1": "Wholesome Girlies vs Flo vs Clue",
   "crumb": "Wholesome Girlies vs Flo vs Clue",
   "kicker": "For women choosing a period tracker while trying to conceive",
-  "answer": "Choose Flo if you want daily symptom entries, reminders and a large health library. Choose Clue if you want detailed cycle guides and more than 200 symptoms and experiences to track. Choose Wholesome Girlies if you want a simple fertile day calculator, dates kept on your phone, clinic questions and a plan written for Nigerian women.",
+  "answer": "Choose Flo if you want daily symptom entries, reminders and a large health library. Choose Clue if you want detailed cycle guides and more than 200 symptoms and experiences to track. Choose Wholesome Girlies if you want a simple fertile day calculator, a reminder before your next period, clinic questions and a plan written for Nigerian women.",
   "image": {
     "src": "/assets/img/cast/fertility-amaka-calendar.jpg",
     "alt": "Illustration of Amaka comparing three cycle trackers"
@@ -48,12 +48,12 @@
     {
       "label": "Where are my health dates kept?",
       "cells": [
-        "On your phone.",
+        "On your phone, and in your account if you sign in.",
         "On Flo servers. Flo says it does not sell health data.",
         "On European servers. Clue says sensitive health data is never sold to advertisers."
       ],
       "cells_short": [
-        "On your phone",
+        "Phone, and account if signed in",
         "Flo servers",
         "European servers"
       ],
@@ -112,8 +112,8 @@
   "wins_title": "Where Wholesome Girlies is ahead",
   "wins": [
     {
-      "h": "Your dates stay on your phone",
-      "b": "The period dates you enter are saved on your phone. A forget button clears them."
+      "h": "Your dates are saved on your phone first",
+      "b": "The period dates you enter are saved on your phone. If you sign in, they are also kept in your account, and you can delete them from your account at any time. You can clear them from your phone in My settings."
     },
     {
       "h": "Clinic questions for both of you",
@@ -147,7 +147,7 @@
     },
     {
       "h": "Pick Wholesome Girlies",
-      "b": "if you want a simple calculator, phone-only dates and clinic questions."
+      "b": "if you want a simple calculator, period reminders and clinic questions."
     }
   ],
   "faq": [

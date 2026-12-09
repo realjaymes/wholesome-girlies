@@ -90,7 +90,7 @@
               { title: 'Essential', description: 'Keeps Wholesome Girlies secure and working. Nothing personal.', linkedCategory: 'necessary' },
               { title: 'Analytics', description: 'Google Analytics counts visits and pages. Microsoft Clarity records clicks and scrolling, with text hidden, so we can fix confusing pages.', linkedCategory: 'analytics' },
               { title: 'Advertising', description: advertisingDescription, linkedCategory: 'advertising' },
-              { title: 'Remember on this device', description: 'Saves your tool entries and checkout details on this device so you don’t retype them. They never leave your device.', linkedCategory: 'remember' },
+              { title: 'Remember on this device', description: 'Saves your tool entries and checkout details on this device so you don’t retype them. When you are signed in, your tool entries are also kept in your account, so they come back on any phone you sign in on.', linkedCategory: 'remember' },
               { title: 'More information', description: 'Wholesome Girlies Media Limited. <a href="' + PRIVACY + '#cookies">Privacy policy</a> · <a href="/legal/consumer-health-data">Consumer health data</a>' }
             ]
           }

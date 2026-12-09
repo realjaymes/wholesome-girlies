@@ -52,8 +52,11 @@ async function open(seed, url, o = {}) {
   }, Object.assign({ wg_install_test_v1: { v: 1, g: 'later', s: 'x' }, wg_name_v1: { v: 1, name: '', asked: true } }, seed), o.route || null);
   // o.pre: a script run in every new document before the page's own, e.g. to record dataLayer pushes (see test-next.js).
   if (o.pre) await page.evaluateOnNewDocument(o.pre);
-  // o.block: abort requests to the analytics hosts, so a test that records dataLayer pushes keeps its own recorder.
-  if (o.block) { await page.setRequestInterception(true); page.on('request', (r) => (/googletagmanager|google-analytics|doubleclick/.test(r.url()) ? r.abort() : r.continue())); }
+  // Ad and analytics hosts are always aborted: a slow outside request must never hold up a test's load event, and a test that
+  // records dataLayer pushes keeps its own recorder. (o.block is kept for older callers; it changes nothing now.)
+  await page.setRequestInterception(true);
+  // Cooperative mode (a priority on every call), so a test can add its own handler with a higher priority.
+  page.on('request', (r) => { if (r.isInterceptResolutionHandled()) return; if (/googletagmanager|google-analytics|analytics\.google|doubleclick|tiktok|facebook|clarity\.ms/.test(r.url())) r.abort('failed', 0); else r.continue({}, 0); });
   await page.goto(B + url, { waitUntil: 'load' });
   await wait(o.wait || 900);
   return { page, close: () => ctx.close() };

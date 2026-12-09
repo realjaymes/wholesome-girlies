@@ -164,7 +164,7 @@ const OPEN = { '/first1000/status': { ok: true, taken: 8, cap: 100, left: 92, op
   ok('the whole card is a link to the card page', /^\/pregnancy\//.test(cardHref), cardHref);
   // a card that cannot open: the page answers 404, so nothing is marked and she sees why
   await t.page.setRequestInterception(true);
-  t.page.on('request', (r) => (r.url().endsWith(cardHref) || r.url().endsWith(cardHref + '/') ? r.respond({ status: 404, contentType: 'text/html', body: 'gone' }) : r.continue()));
+  t.page.on('request', (r) => { if (r.isInterceptResolutionHandled()) return; if (r.url().endsWith(cardHref) || r.url().endsWith(cardHref + '/')) r.respond({ status: 404, contentType: 'text/html', body: 'gone' }, 1); else r.continue({}, 0); });
   await t.page.$eval('#appToday .wgs-cardbtn button', (e) => e.click()); await wait(300);
   ok('the tap shows the card on the app home first', !(await t.page.$eval('#appToday [data-wgs="today-card"]', (e) => e.hidden)) && /Opening/.test(await tc(t.page, '#appToday .wgs-go')));
   await wait(2200);

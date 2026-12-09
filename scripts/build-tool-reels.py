@@ -35,7 +35,7 @@ START, END = "<!-- tool-reel:start -->", "<!-- tool-reel:end -->"
 ASSET_VERSION = "20261009a"
 CSS_TAG = f'<link rel="stylesheet" href="/assets/css/wg-tool-reel.css?v={ASSET_VERSION}">'
 JS_TAG = f'<script defer src="/assets/js/wg-tool-reel.js?v={ASSET_VERSION}"></script>'
-PRIVATE_LABEL = "Private. Stays on your phone."
+PRIVATE_LABEL = "Private. Only you see it."
 
 
 # ---------- fingerprint ----------

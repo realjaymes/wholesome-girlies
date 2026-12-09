@@ -286,7 +286,7 @@ p{margin:0 0 8px}ul{margin:0 0 8px 18px;padding:0}li{margin:0 0 4px}.top{display
 <li><b>Visit question lists</b> for <a href="https://wholesomegirlies.xyz/pregnancy/tools/antenatal-appointment-questions">antenatal</a>, <a href="https://wholesomegirlies.xyz/fertility/tools/fertility-appointment-questions">fertility</a>, <a href="https://wholesomegirlies.xyz/postpartum/tools/check-up-questions">six-week</a> and <a href="https://wholesomegirlies.xyz/parenting/tools/paediatric-visit-questions">children's clinic</a> appointments.</li></ul></div>
 <p>It opens in the phone's browser and can be added to the home screen with no app store download. Once added, the tools keep working without data.</p>
 <h2>How women's data is handled</h2>
-<p>What a woman types into a tool stays on her phone, and we never collect it. An account is optional and keeps only her stage, her progress and the tools she saved. She can switch off advertising and analytics at any time, or ask us to delete her account. We do not sell health data, and our code is public, so anyone can check this.</p>
+<p>What a woman saves in a tool is kept on her phone. If she signs in, it is also kept in her account so it follows her to any phone, and she can delete it from her account at any time. An account is optional. She can switch off advertising and analytics at any time, or ask us to delete her account. We do not sell health data, and our code is public, so anyone can check this.</p>
 <h2>Company</h2>
 <p>Wholesome Girlies Media Limited, incorporated in Nigeria in July 2026. Founder: James Praise, founder and researcher.</p>
 <h2>Images, logos and contact</h2>

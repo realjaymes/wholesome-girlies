@@ -8,7 +8,7 @@
 - In the footer's Explore list: a "Get the app" link to /app/, and a "Press" link to /press/ after About us. Never in the site menu, which is full.
 
 Run from anywhere after adding pages:  python3 scripts/add-app-tags.py
-When wg-app.js changes, bump APP_JS_VERSION here and run it again; it rewrites the version on every page. wg-ideas.js (the cards that read
+When wg-app.js changes, bump APP_JS_VERSION here and run it again; it rewrites the version on every page. wg-sync.js (entry sync) loads right after wg-app.js and has SYNC_JS_VERSION. wg-ideas.js (the cards that read
 what is on her phone) loads right after wg-app.js and has IDEAS_JS_VERSION.
 When wg-arrows.css or wg-arrows.js changes, bump ARROWS_VERSION the same way.
 """
@@ -18,11 +18,13 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-APP_JS_VERSION = "20261207a"
+APP_JS_VERSION = "20261207e"
 IDEAS_JS_VERSION = "20261110a"
+SYNC_JS_VERSION = "20261207d"  # wg-sync.js, keeps her saved entries in her account when she is signed in
 NEXT_JS_VERSION = "20261207a"  # wg-next.js, the rule book
 STREAK_JS_VERSION = "20261207a"  # wg-streak.js
-CAPTURE_JS_VERSION = "20261207a"  # wg-capture.js
+CAPTURE_JS_VERSION = "20261207d"  # wg-capture.js
+REMIND_JS_VERSION = "20261207d"  # wg-remind-core.js (the reminders rule book, also imported by sw.js) and wg-remind.js
 HEAD = ('<link rel="manifest" href="/manifest.webmanifest">\n'
         '<meta name="theme-color" content="#6E7A3F">\n'
         '<meta name="apple-mobile-web-app-title" content="Girlies">')
@@ -31,8 +33,11 @@ ARROWS_CSS = f'<link rel="stylesheet" href="/assets/css/wg-arrows.css?v={ARROWS_
 SCRIPT = (f'<script defer src="/assets/js/wg-next.js?v={NEXT_JS_VERSION}"></script>\n'
           f'<script defer src="/assets/js/wg-arrows.js?v={ARROWS_VERSION}"></script>\n'
           f'<script defer src="/assets/js/wg-app.js?v={APP_JS_VERSION}"></script>\n'
+          f'<script defer src="/assets/js/wg-sync.js?v={SYNC_JS_VERSION}"></script>\n'
           f'<script defer src="/assets/js/wg-ideas.js?v={IDEAS_JS_VERSION}"></script>\n'
           f'<script defer src="/assets/js/wg-streak.js?v={STREAK_JS_VERSION}"></script>\n'
+          f'<script defer src="/assets/js/wg-remind-core.js?v={REMIND_JS_VERSION}"></script>\n'
+          f'<script defer src="/assets/js/wg-remind.js?v={REMIND_JS_VERSION}"></script>\n'
           f'<script defer src="/assets/js/wg-capture.js?v={CAPTURE_JS_VERSION}"></script>')
 SKIP = {"branding-options.html", "logo-options.html"}
 
@@ -47,7 +52,7 @@ for p in sorted(glob.glob("**/*.html", recursive=True)):
     s = re.sub(r'\n?<link rel="stylesheet" href="/assets/css/wg-arrows\.css\?v=[0-9a-z]+">', "", s)
     css = re.search(r'<link rel="stylesheet" href="/assets/css/styles\.css[^"]*">', s)
     s = s[:css.end()] + "\n" + ARROWS_CSS + s[css.end():] if css else s.replace("</head>", ARROWS_CSS + "\n</head>", 1)
-    s = re.sub(r"<script defer src=\"/assets/js/wg-(?:next|app|ideas|streak|capture|arrows)\.js\?v=[0-9a-z]+\"></script>\n?", "", s)
+    s = re.sub(r"<script defer src=\"/assets/js/wg-(?:next|app|sync|ideas|streak|remind-core|remind|capture|arrows)\.js\?v=[0-9a-z]+\"></script>\n?", "", s)
     reel = re.search(r'<script defer src="/assets/js/wg-tool-reel\.js[^"]*"></script>', s)
     s = s[:reel.start()] + SCRIPT + "\n" + s[reel.start():] if reel else s.replace("</body>", SCRIPT + "\n</body>", 1)
     s = re.sub(r"(<h4>Explore</h4>\s*<ul>)((?:(?!</ul>).)*?)(</ul>)",

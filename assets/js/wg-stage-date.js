@@ -1,7 +1,8 @@
 /* Wholesome Girlies: stage dates and saved tool entries (CLAUDE.md section 10, "Saved tools").
  *
  * A stage date is entered once and every tool in that stage opens already filled in. Everything lives in this
- * phone's localStorage. Nothing is sent anywhere, and no saved value ever goes to the dataLayer, a URL or a share line.
+ * phone's localStorage. When she is signed in, wg-sync.js also keeps it in her account so it follows her to any phone.
+ * No saved value ever goes to the dataLayer, a URL or a share line.
  *
  * Keys (all start with wg_, so the consent guard, the install bar and the app's backup code already cover them):
  *   wg_stage_fertility_v1   {"v":1,"lmp":"YYYY-MM-DD","cycle":28,"starts":["YYYY-MM-DD", ...]}
@@ -86,21 +87,30 @@
       if (f.lmp === s) f.lmp = f.starts.length ? f.starts[f.starts.length - 1] : '';
       return writeFertility(f);
     },
-    // Her own average from the gaps between her last logged starts (up to 6 gaps; a gap under 18 or over 60 days
-    // means a missed log, so it is skipped). With 2 or more usable gaps the average replaces the number she typed.
+    // Her cycle from her logged period starts (the same rule as cycleOf() in wg-remind-core.js, which the reminders use):
+    // the last 6 usable gaps (a gap under 18 or over 60 days means a missed log, so it is skipped); with 3 or more gaps,
+    // one that sits more than 7 days from the middle value is an odd month and is dropped; the rest are averaged with the
+    // most recent counting most. One gap (two logged dates) is enough to replace the number she picked.
+    // Returns {days, source: 'average'|'chosen', n, lo, hi, skipped}; lo and hi are her shortest and longest kept cycle.
     effectiveCycle: function () {
-      var f = readFertility(), gaps = [];
-      for (var i = Math.max(1, f.starts.length - 6); i < f.starts.length; i++) {
-        var g = daysBetween(parse(f.starts[i]), parse(f.starts[i - 1]));
-        if (g >= 18 && g <= 60) gaps.push(g);
-      }
-      if (gaps.length >= 2) {
-        var sum = gaps.reduce(function (a, b) { return a + b; }, 0);
-        return { days: Math.round(sum / gaps.length), source: 'average', n: gaps.length };
-      }
-      return { days: f.cycle || 28, source: 'chosen', n: gaps.length };
+      var f = readFertility(), r = predict(f.starts.map(function (s) { return Math.round(parse(s).getTime() / DAY); }));
+      return r || { days: f.cycle || 28, source: 'chosen', n: 0 };
     }
   };
+  function predict(starts) {
+    var gaps = [];
+    for (var i = starts.length - 1; i > 0 && gaps.length < 6; i--) { var g = starts[i] - starts[i - 1]; if (g >= 18 && g <= 60) gaps.push(g); }
+    var skipped = 0;
+    if (gaps.length >= 3) {
+      var m = gaps.slice().sort(function (a, b) { return a - b; }), mid = m.length % 2 ? m[(m.length - 1) / 2] : (m[m.length / 2 - 1] + m[m.length / 2]) / 2;
+      var kept = gaps.filter(function (g) { return Math.abs(g - mid) <= 7; });
+      if (kept.length >= 2) { skipped = gaps.length - kept.length; gaps = kept; }
+    }
+    if (!gaps.length) return null;
+    var n = gaps.length, sum = 0, wsum = 0;
+    gaps.forEach(function (g, j) { sum += g * (n - j); wsum += n - j; }); // gaps run newest first, so the newest weighs most
+    return { days: Math.round(sum / wsum), source: 'average', n: n, lo: Math.min.apply(null, gaps), hi: Math.max.apply(null, gaps), skipped: skipped };
+  }
 
   // ── pregnancy ───────────────────────────────────────────────────────────
   var pregnancy = {
@@ -161,7 +171,7 @@
   }
   function clear(stage) { if (KEY[stage]) rawDel(KEY[stage]); refresh(); }
 
-  // ── the forget control ──────────────────────────────────────────────────
+  // ── the saved-date control: Manage my dates and reminders (or Forget, where My settings is missing) ──────────────────────────────────────────────────
   var mounted = [];
   function style() {
     if (d.getElementById('wg-saved-style')) return;
@@ -181,6 +191,13 @@
     var item = { el: el, cfg: cfg, said: false };
     el.innerHTML = '<p class="wg-saved-sum" hidden></p><button type="button" class="btn btn-ghost" hidden></button><p class="wg-saved-note" hidden></p><p class="wg-saved-done" role="status" aria-live="polite" hidden></p>';
     el.querySelector('button').addEventListener('click', function () {
+      // On a page with My settings (every page, through wg-remind.js) the button opens it at this tool, where she
+      // turns reminders off, adds the dates to her calendar or forgets the dates. Without it, the button forgets here.
+      var R = w.WGRemind, C = w.WGRemindCore;
+      if (cfg.manage && R && R.settings) {
+        var t = C && C.BY_PATH ? C.BY_PATH[w.location.pathname.replace(/\.html$/, '').replace(/\/$/, '')] : null;
+        R.settings(t ? 'tool:' + (t.id || t) : 'saved'); return;
+      }
       cfg.clear();
       if (cfg.onClear) { try { cfg.onClear(); } catch (e) {} }
       item.said = true;
@@ -192,6 +209,9 @@
   function paint(item) {
     var el = item.el, cfg = item.cfg, on = false;
     try { on = !!cfg.has(); } catch (e) {}
+    // Forgotten somewhere else (My settings, or a pull from her account): the page resets as if she tapped here.
+    if (item.had && !on && cfg.onClear && !item.said) { try { cfg.onClear(); } catch (e) {} }
+    item.had = on;
     var sum = el.querySelector('.wg-saved-sum'), btn = el.querySelector('button'), note = el.querySelector('.wg-saved-note'), done = el.querySelector('.wg-saved-done');
     if (on) item.said = false;
     sum.hidden = btn.hidden = note.hidden = !on;
@@ -199,7 +219,8 @@
     if (on) {
       var t = ''; try { t = cfg.summary ? cfg.summary() : ''; } catch (e) {}
       sum.textContent = t; sum.hidden = !t;
-      btn.textContent = cfg.label; note.textContent = cfg.note;
+      var many = cfg.manage && w.WGRemind && w.WGRemind.settings; // My settings is there (wg-remind.js loads after this file)
+      btn.textContent = many ? 'Manage my dates and reminders' : cfg.label; note.textContent = many ? '' : cfg.note; note.hidden = !note.textContent;
     } else if (item.said) done.textContent = cfg.done;
     el.hidden = !(on || item.said);
   }
@@ -215,10 +236,12 @@
   function mountStage(el, stage, summary, onClear) {
     var u = UI[stage];
     mount(el, {
-      has: function () { return has(stage); }, summary: summary, clear: function () { clear(stage); }, onClear: onClear,
+      has: function () { return has(stage); }, summary: summary, clear: function () { clear(stage); }, onClear: onClear, manage: true,
       label: u.label, note: u.note, done: u.done
     });
   }
+  d.addEventListener('wg:saved', function () { refresh(); });
+  if (w.addEventListener) w.addEventListener('load', function () { refresh(); });
 
   w.WGStage = {
     KEY: KEY, fertility: fertility, pregnancy: pregnancy, postpartum: postpartum, parenting: parenting,

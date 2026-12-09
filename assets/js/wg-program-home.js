@@ -114,7 +114,7 @@
     box.innerHTML = '<details class="ph-card ph-remember"><summary></summary><p class="muted"></p><button type="button" class="btn btn-primary" data-open></button>' +
       '<button type="button" class="ph-later" data-later></button></details>';
     box.querySelector('summary').textContent = 'Keep my programs and reading place on this device';
-    box.querySelector('p').textContent = 'Turning on "Remember on this device" keeps your programs and your place in the reader on this device. Nothing is sent to us.';
+    box.querySelector('p').textContent = 'Turning on "Remember on this device" keeps your programs and your place in the reader on this device.';
     box.querySelector('[data-open]').textContent = 'Open Privacy choices';
     box.querySelector('[data-later]').textContent = 'I will decide later';
     var det = box.querySelector('details');

@@ -17,7 +17,7 @@ This file holds every hard rule in one line, the push rule and the checks. The f
 | Copy and words, colours, the sticker look, button spacing, the site arrow, the founder and bylines | `rules/07-brand-copy.md` |
 | Prices, the coupon ratio, the guarantee | `rules/08-commerce.md` |
 | Asset versions, tool shorts and carousels, tool reels, deploys, Pages Functions and the First 1,000 redirect, lab pages, secrets | `rules/09-operations.md` |
-| The app: `sw.js`, saved tools and stage dates, finished games, streaks and today's card, capture points, the reader, install offers, `/app/`, her name, the tab bar and footer, the lab | `rules/10-app.md` |
+| The app: `sw.js`, saved tools and stage dates, finished games, streaks and today's card, capture points, reminders, My settings, entry sync, the reader, install offers, `/app/`, her name, the tab bar and footer, the lab | `rules/10-app.md` |
 | Email sign-in, accounts, The First 1,000, the day 7 feedback page | `rules/11-accounts-first-1000.md` |
 | The one main action on every surface (`wg-next.js`), offers, no prices in the app | `rules/12-one-next-action.md` |
 

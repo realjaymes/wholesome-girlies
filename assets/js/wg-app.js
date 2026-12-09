@@ -11,8 +11,9 @@
  *    pages, ad bridges or the pages in QUIET.
  * 3. Gives the /app home its saved-entries backup and restore (window.WGApp).
  *
- * Her entries never leave her phone: the backup is a file she saves, and
- * nothing here sends either anywhere. Analytics events carry where a prompt showed, never what she entered.
+ * Her entries are saved on this phone. When she is signed in, wg-sync.js also keeps them in her account, so they follow her to
+ * any phone; the backup is a file she saves for when she is not signed in, and nothing in this file sends either anywhere.
+ * Analytics events carry where a prompt showed, never what she entered.
  */
 (function (w, d) {
   var nav = w.navigator;
@@ -174,6 +175,7 @@
   // ── Where the offer shows ───────────────────────────────────────────────
   function bar(text, surface) {
     if (standalone || noPrompt || !phone || dismissedRecently() || session('wgapp_shown')) return;
+    if (d.querySelector('.wgset-sheet.on,.wgr-sheet.on,.wgs-sheet')) return; // never on top of a sheet she opened
     session('wgapp_shown', '1');
     style();
     var el = d.createElement('div'); el.className = 'wg-app-bar'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Add to home screen');
@@ -203,7 +205,7 @@
   // wg_name_v1 (her name) is not a saved entry either.
   // Keys that are not her entries never count: the spin button's last game, the hidden resume pill, location and
   // first-visit markers, consent, her name, finished games, the answer to "Is this still right?" and the install test's group.
-  var TOOL_KEY = /^wg_(?!lead$|app_|consent|played_|streak_|capture_|journey_|push_|session_|name_v1$|random_last$|pill_off$|geo$|region$|first_|stage_check_v1$|install_test_v1$|session_v1$|account_v1$|acct_|f1k_|pay_api$|sync_at$|home_hint$)(?!.*_home$)/;
+  var TOOL_KEY = /^wg_(?!lead$|app_|consent|played_|streak_|capture_|journey_|push_|session_|name_v1$|random_last$|pill_off$|geo$|region$|first_|stage_check_v1$|install_test_v1$|session_v1$|account_v1$|acct_|f1k_|pay_api$|sync_|home_hint$|remind_)(?!.*_home$)/;
   // wg_session_v1 (the sign-in token), wg_account_v1 (a copy of her account), wg_acct_* and wg_f1k_* (the plain account and First 1,000
   // markers) are not saved entries either, and none of them ever goes into a backup.
   // The install timing test (wg_install_test_v1, {v, g, s}): a random group per device, drawn the first time the bar could show.
@@ -239,7 +241,7 @@
       var r = set.apply(this, arguments);
       try {
         var keep = !w.WGConsent || !w.WGConsent.state || w.WGConsent.state.remember;
-        if (this === w.localStorage && TOOL_KEY.test(String(k))) {
+        if (this === w.localStorage && TOOL_KEY.test(String(k)) && !(w.WGSync && w.WGSync.applying())) { // a value pulled from her account is not a save she just made
           d.dispatchEvent(new CustomEvent('wg:saved')); // wg-ideas.js offers "Continue in your stage" after a save
           if (keep) setTimeout(function () { if (installTiming()) bar('Add Wholesome Girlies to your home screen. This tool and your saved entries are one tap away.', 'tool_save'); }, 1200);
         }
@@ -443,7 +445,7 @@
   }
   // A backup holds her entries and her place, never her sign-in or what she owns: restoring a file can never open a program.
   // The session token, the account copy, the program flags and the old code-era keys stay out of the file and out of a restore.
-  var NOT_IN_BACKUP = /^wg_(session_v1|account_v1|codes_v1|device_v1|pay_api|acct_.*|f1k_.*)$|_home$/;
+  var NOT_IN_BACKUP = /^wg_(session_v1|account_v1|codes_v1|device_v1|pay_api|acct_.*|f1k_.*|sync_.*|remind_.*)$|_home$/; // reminders belong to this phone: its push subscription and email token
   function pack() {
     var entries = {};
     savedKeys().forEach(function (k) { if (!NOT_IN_BACKUP.test(k)) entries[k] = w.localStorage.getItem(k); });

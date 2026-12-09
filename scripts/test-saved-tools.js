@@ -29,16 +29,26 @@ const TOOLS = {
   recov: '/postpartum/tools/recovery-timeline-calculator',
   mile: '/parenting/tools/milestone-tracker', routine: '/parenting/tools/baby-routine-planner', names: '/parenting/tools/baby-name-explorer', vax: '/parenting/tools/vaccination-tracker'
 };
-const PRIVACY = 'Saved only on this phone. Nothing is sent to us.';
+const PRIVACY = 'Saved on this phone, and in your account when you sign in.';
 
 let browser;
+const MANAGE = 'Manage my dates and reminders';
+// The tool's saved-date button opens My settings at that tool; Forget there asks once more, then clears the stage date.
+async function openManage(page) { await page.$eval('.wg-saved button', (b) => b.click()); await page.waitForFunction(() => { const e = document.querySelector('.wgset-sheet.on'); return e && /Forget|Nothing from this tool/.test(e.innerText); }, { timeout: 8000 }).catch(() => {}); }
+async function settingsText(page) { return page.$eval('.wgset-sheet.on', (e) => e.innerText).catch(() => ''); }
+async function forgetVia(page) {
+  await openManage(page);
+  for (let i = 0; i < 2; i++) { await page.evaluate(() => { const a = [...document.querySelectorAll('.wgset-sheet.on .wgset-row a, .wgset-sheet.on .wgset-row button')].find((x) => /forget/i.test(x.textContent)); if (a) a.click(); }); await wait(400); }
+  await page.waitForFunction(() => { const e = document.querySelector('.wgset-sheet.on'); return e && /Nothing from this tool/.test(e.innerText); }, { timeout: 5000 }).catch(() => {}); await wait(300);
+}
 const errs = [];
 async function newPage(ctx, opts = {}) {
   const page = await ctx.newPage();
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await page.setUserAgent(IPHONE);
   // never let a test reach a real endpoint (CLAUDE.md: stub fetch before any checkout path)
-  await page.evaluateOnNewDocument(() => { window.fetch = () => Promise.resolve(new Response('{}', { status: 200 })); });
+  // local data files (/assets/...) still load, so My settings can list the tools
+  await page.evaluateOnNewDocument(() => { const real = window.fetch.bind(window); window.fetch = (u, o) => (typeof u === 'string' && u.indexOf('/assets/') === 0) ? real(u, o) : Promise.resolve(new Response('{}', { status: 200 })); });
   if (opts.blocked) await page.evaluateOnNewDocument(() => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } }); });
   page.on('pageerror', (e) => errs.push((opts.tag || '') + ' ' + e.message));
   return page;
@@ -95,22 +105,22 @@ const fmtLong = (page, s, n) => page.evaluate((s, n) => { const d = new Date(s +
     ok('period: one logged period lists one date', (await page.$$('#logList li')).length === 1);
     ok('period: one cycle logged still uses the number she picked', /Using the cycle length you picked above \(28 days\)/.test(await text(page, '#cycNote')), await text(page, '#cycNote'));
     await setVal(page, '#logDate', daysAgo(62)); await clickSel(page, '#logAdd');
-    ok('period: two logged periods still use the picked number', /you picked above/.test(await text(page, '#cycNote')));
+    ok('period: from the second logged period it uses her own average', /about 31 days, worked out from the periods you logged/.test(await text(page, '#cycNote')), await text(page, '#cycNote'));
     await setVal(page, '#lmp', daysAgo(31));
     await clickText(page, 'Predict my next periods'); await wait(300);
     const noteAvg = await text(page, '#cycNote');
-    ok('period: with 3 logged periods it uses her own average and says so', /Using your own average of 31 days, from your last 2 cycles/.test(noteAvg), noteAvg);
+    ok('period: with 3 logged periods it still uses her own average and says so', /about 31 days, worked out from the periods you logged/.test(noteAvg), noteAvg);
     const first = await fmtLong(page, daysAgo(31), 31);
     ok('period: the next periods count from her average, not 28', (await text(page, '#list')).includes(first), first);
     ok('period: still shows three periods', (await page.$$('#list .big')).length === 3);
     const st = await jstore(page, KEYS.fert);
-    ok('period: stored as versioned JSON with lmp, cycle and starts', st && st.v === 1 && st.lmp === daysAgo(31) && st.cycle === 28 && st.starts.length === 3, JSON.stringify(st));
+    ok('period: stored as versioned JSON with lmp, cycle and starts', st && st.v === 1 && st.lmp === daysAgo(31) && st.starts.length === 3 && typeof st.cycle === 'number', JSON.stringify(st));
     await reload(page);
     ok('period: reload restores the last period date', (await val(page, '#lmp')) === daysAgo(31));
     ok('period: reload restores the history', (await page.$$('#logList li')).length === 3);
-    ok('period: reload keeps using her average', /own average of 31 days/.test(await text(page, '#cycNote')));
+    ok('period: reload keeps using her average', /about 31 days/.test(await text(page, '#cycNote')));
     ok('period: reload opens on her predictions', await shown(page, '#res'));
-    ok('period: forget control shows with its one-line stage note', (await shown(page, '.wg-saved button')) && /every fertility tool/.test(await text(page, '.wg-saved-note')));
+    ok('period: the saved-date button reads Manage my dates and reminders', (await text(page, '.wg-saved button')) === MANAGE, await text(page, '.wg-saved button'));
     await shot(page, 'period-tracker');
     await clickText(page, 'My period started today'); await wait(200);
     let s2 = await jstore(page, KEYS.fert);
@@ -123,18 +133,19 @@ const fmtLong = (page, s, n) => page.evaluate((s, n) => { const d = new Date(s +
 
     await open(page, TOOLS.ovul);
     ok('ovulation: prefilled with the last period date', (await val(page, '#lmp')) === daysAgo(31));
-    ok('ovulation: says it is using her own average', /own average of 31 days/.test(await text(page, '#cycNote')), await text(page, '#cycNote'));
+    ok('ovulation: says it is using her own average', /about 31 days, worked out from the periods you logged/.test(await text(page, '#cycNote')), await text(page, '#cycNote'));
     ok('ovulation: opens on the window', await shown(page, '#res'));
     const ov = await page.evaluate((s, n) => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }); }, daysAgo(31), 31 - 14);
     ok('ovulation: ovulation day counts from her average of 31', (await text(page, '#ovday')).includes(ov), ov + ' vs ' + await text(page, '#ovday'));
     await setVal(page, '#lmp', daysAgo(5)); await wait(100);
     ok('ovulation: changing the date updates the saved value', (await jstore(page, KEYS.fert)).lmp === daysAgo(5));
     await shot(page, 'ovulation-calculator');
-    ok('ovulation: forget note says it clears every fertility tool', /every fertility tool/.test(await text(page, '.wg-saved-note')));
-    await clickText(page, 'Forget my dates'); await wait(200);
+    await openManage(page);
+    ok('ovulation: My settings opens at this tool and names the other fertility tools', /Also used by/.test(await settingsText(page)), await settingsText(page));
+    await forgetVia(page);
     ok('ovulation: forget removes the stage key', (await store(page, KEYS.fert)) === null);
     ok('ovulation: forget empties the date and result', (await val(page, '#lmp')) === '' && !(await shown(page, '#res')));
-    ok('ovulation: forget confirms plainly', /removed from this phone/.test(await text(page, '.wg-saved-done')));
+    ok('ovulation: forget confirms plainly', /Nothing from this tool is saved on this phone/.test(await settingsText(page)), await settingsText(page));
     await open(page, TOOLS.period);
     ok('period: the other fertility tool is cleared too', (await val(page, '#lmp')) === '' && (await page.$$('#logList li')).length === 0 && !(await shown(page, '.wg-saved')));
     await ctx.close();
@@ -148,7 +159,7 @@ const fmtLong = (page, s, n) => page.evaluate((s, n) => { const d = new Date(s +
     await setVal(page, '#lmp', lmp); await clickText(page, 'Show my due date'); await wait(300);
     const sp = await jstore(page, KEYS.preg);
     ok('due: saves the due date as versioned JSON (last period + 280 days)', sp && sp.v === 1 && sp.due === addIso(lmp, 280), JSON.stringify(sp));
-    ok('due: shows the saved due date and a forget control', /Saved on this phone: your due date is/.test(await text(page, '.wg-saved-sum')) && (await text(page, '.wg-saved button')) === 'Forget my due date');
+    ok('due: shows the saved due date and the manage button', /Saved on this phone: your due date is/.test(await text(page, '.wg-saved-sum')) && (await text(page, '.wg-saved button')) === MANAGE, await text(page, '.wg-saved-sum') + ' | ' + await text(page, '.wg-saved button'));
     await shot(page, 'due-date-calculator');
     await open(page, TOOLS.week);
     ok('week: opens with the date filled from the saved due date', (await val(page, '#lmp')) === lmp);
@@ -156,10 +167,11 @@ const fmtLong = (page, s, n) => page.evaluate((s, n) => { const d = new Date(s +
     await setVal(page, '#lmp', daysAgo(70)); await clickText(page, 'Show my week'); await wait(200);
     ok('week: changing the date updates the saved due date', (await jstore(page, KEYS.preg)).due === addIso(daysAgo(70), 280));
     await shot(page, 'week-by-week-tracker');
-    ok('week: forget note says it clears every pregnancy tool', /every pregnancy tool/.test(await text(page, '.wg-saved-note')));
-    await clickText(page, 'Forget my due date'); await wait(200);
-    ok('week: one tap removes the due date', (await store(page, KEYS.preg)) === null);
-    ok('week: wording is neutral and plain', (await text(page, '.wg-saved-done')) === 'Your due date is removed from this phone.');
+    await openManage(page);
+    ok('week: My settings names the other pregnancy tool', /Also used by/.test(await settingsText(page)), await settingsText(page));
+    await forgetVia(page);
+    ok('week: forget removes the due date', (await store(page, KEYS.preg)) === null);
+    ok('week: wording is neutral and plain', /Nothing from this tool is saved on this phone/.test(await settingsText(page)));
     await open(page, TOOLS.due);
     ok('due: cleared for the other pregnancy tool too', !(await shown(page, '.wg-saved')));
     // Birth plan
@@ -199,8 +211,7 @@ const fmtLong = (page, s, n) => page.evaluate((s, n) => { const d = new Date(s +
     await setVal(page, '#dt', 'vaginal'); await wait(100);
     ok('recovery: changing the type updates the saved value', (await jstore(page, KEYS.pp)).type === 'vaginal');
     await shot(page, 'recovery-timeline-calculator');
-    ok('recovery: forget note says it clears every postpartum tool', /every postpartum tool/.test(await text(page, '.wg-saved-note')));
-    await clickText(page, 'Forget my dates'); await wait(200);
+    await forgetVia(page);
     ok('recovery: forget removes the key and empties the form', (await store(page, KEYS.pp)) === null && (await val(page, '#dd')) === '' && !(await shown(page, '#res')));
     await ctx.close();
   }
@@ -227,8 +238,9 @@ const fmtLong = (page, s, n) => page.evaluate((s, n) => { const d = new Date(s +
     ok('routine: prefilled from the same date of birth', (await val(page, '#dob')) === monthsAgo(8));
     ok('routine: picks the 6 to 12 months day', (await val(page, '#age')) === 'b', await val(page, '#age'));
     await shot(page, 'baby-routine-planner');
-    ok('routine: forget note names the Vaccination Tracker', /Vaccination Tracker/.test(await text(page, '.wg-saved-note')));
-    await clickText(page, 'Forget my baby’s date of birth'); await wait(200);
+    await openManage(page);
+    ok('routine: My settings names the Vaccination Tracker', /Vaccination Tracker/.test(await settingsText(page)), await settingsText(page));
+    await forgetVia(page);
     ok('routine: forget removes the shared date of birth', (await store(page, KEYS.dob)) === null && (await val(page, '#dob')) === '');
     await open(page, TOOLS.vax);
     ok('vaccination: cleared there too', (await val(page, '#dob')) === '' && !(await shown(page, '.wg-saved')));

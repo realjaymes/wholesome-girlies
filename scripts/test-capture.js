@@ -53,7 +53,7 @@ const cap = async (page) => (await page.evaluate(() => window.dataLayer.filter((
     ok('a list she joined does not show its card again', !(await has(t.page, '[data-wgc="weekly"]')));
     await t.close();
 
-    // 2. the cycle tools. The Period Tracker shows a reminder card for everyone, with the weekly email behind a link;
+    // 2. the cycle tools. The Period Tracker shows a reminder card for everyone, with a row for its weekly email about her cycle;
     // the Ovulation Calculator keeps the calendar button above the weekly card. Either way the file stays on the phone.
     for (const tool of ['/fertility/tools/period-tracker', '/fertility/tools/ovulation-calculator']) {
       const period = /period-tracker/.test(tool), want = period ? 3 : 5;
@@ -62,11 +62,12 @@ const cap = async (page) => (await page.evaluate(() => window.dataLayer.filter((
       await t.page.evaluate(() => { window.__blob = null; URL.createObjectURL = (bl) => { window.__blob = bl; return 'blob:test'; }; HTMLAnchorElement.prototype.click = function () { window.__clicked = this.download; }; });
       if (period) {
         const rc = await text(t.page, '[data-wgc="remind"]');
-        ok(tool + ': the reminder card shows under the result', /Remind me 2 days before my next period/.test(rc) && await has(t.page, '[data-wgc="remind"] .wgc-cal [data-wgc-cal]'), rc.slice(0, 120));
-        ok(tool + ': the card does not assume she is trying for a baby', !/Trying for a baby, one email a week/.test(rc) && !(await has(t.page, '[data-wgc="weekly"]')));
-        ok(tool + ': the weekly email sits behind a link', /Trying for a baby\? Get the weekly email/.test(rc));
-        await t.page.$eval('[data-wgc-more]', (e) => e.click()); await wait(200);
-        ok(tool + ': the link opens the fertility weekly form with its consent line', /Trying for a baby, one email a week/.test(await text(t.page, '[data-wgc="weekly"]')) && await has(t.page, '[data-wgc="weekly"] input[type=checkbox]'));
+        ok(tool + ': the reminder card shows under the result, with the calendar row', /2 days before my next period/.test(rc) && /My calendar/.test(rc) && await has(t.page, '[data-wgc="remind"] [data-wgr-cal]'), rc.slice(0, 120));
+        ok(tool + ': the card never assumes she is trying for a baby', !/baby/i.test(rc));
+        ok(tool + ': the weekly email is about her cycle, opened from its row', /Weekly email about my cycle/.test(rc) && await has(t.page, '[data-wgr-get]'));
+        await t.page.$eval('[data-wgr-get]', (e) => e.click()); await wait(200);
+        const wk = await text(t.page, '[data-wgr-weekly]');
+        ok(tool + ': the cycle weekly form with its consent line', /one email a week about your cycle/.test(wk) && /I track my period/.test(wk) && await has(t.page, '[data-wgr-weekly] input[type=checkbox]'), wk.slice(0, 160));
       } else {
         ok(tool + ': Add to my calendar is a ghost button in the result', await has(t.page, '#res .wgc-cal .btn-ghost[data-wgc-cal]'));
         const order = await t.page.evaluate(() => { const c = document.querySelector('.wgc-cal'), w = document.querySelector('[data-wgc="weekly"]'); return !!(c && w && (c.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING)); });
@@ -74,7 +75,7 @@ const cap = async (page) => (await page.evaluate(() => window.dataLayer.filter((
         ok(tool + ': the weekly card is for fertility', /Trying for a baby, one email a week/.test(await text(t.page, '[data-wgc="weekly"]')));
       }
       const before = (await reqs(t.page)).length;
-      await t.page.$eval('[data-wgc-cal]', (e) => e.click()); await wait(400);
+      await t.page.$eval(period ? '[data-wgc="remind"] [data-wgr-cal]' : '[data-wgc-cal]', (e) => e.click()); await wait(400);
       const file = await t.page.evaluate(async () => window.__blob ? await window.__blob.text() : '');
       const events = (file.match(/BEGIN:VEVENT/g) || []).length;
       ok(tool + (period ? ': the file has her next three periods only' : ': the file has three periods, the window and the likely day'), events === want, 'events ' + events);

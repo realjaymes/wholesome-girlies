@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Reminders lab | Wholesome Girlies</title>
+<style>
+:root{--cream:#FBF8EF;--ink:#33322A;--muted:#66645A;--olive:#6E7A3F;--olive-t:#E3E6CC;--rust:#C0763F;--mustard:#F6E4BC;--denim:#6F93BF;--line:#E4E1CE;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:16px 16px 60px}
+main{max-width:640px;margin:0 auto}
+h1{font-size:1.5rem;margin:8px 0 6px}h2{font-size:1.15rem;margin:0 0 6px}h3{font-size:.95rem;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+p{margin:0 0 8px}.muted{color:var(--muted);font-size:.92rem}
+.card{border:2px solid var(--ink);border-radius:14px;background:var(--white);padding:14px;margin:16px 0;box-shadow:3px 3px 0 var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.tabs button{font:inherit;font-size:.88rem;font-weight:700;padding:7px 11px;border:2px solid var(--ink);border-radius:99px;background:var(--white);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--olive);color:#fff}
+.facts{display:grid;gap:4px;background:var(--cream);border-radius:10px;padding:10px 12px}
+.facts b{font-weight:800}
+ol.steps{margin:0;padding-left:20px}ol.steps li{margin:0 0 6px}
+.tl{width:100%;border-collapse:collapse;font-size:.9rem}
+.tl td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top}
+.tl td:first-child{white-space:nowrap;font-weight:700;width:92px}
+.note{display:block;background:#2f3947;color:#fff;border-radius:10px;padding:6px 9px;margin:0 0 4px}
+.note b{display:block;font-size:.78rem;opacity:.8}.note span{font-size:.88rem}
+.opens{display:block;color:var(--muted);font-size:.84rem}
+.mail{display:block;background:var(--mustard);border-radius:10px;padding:6px 9px;margin:0 0 4px;font-size:.88rem}
+.mail b{display:block;font-size:.78rem}
+.cal{display:block;background:var(--olive-t);border-radius:10px;padding:6px 9px;margin:0 0 4px;font-size:.88rem}
+.quiet{color:var(--muted);font-size:.84rem}
+.try{display:inline-block;margin-top:10px;font-weight:800;color:var(--ink)}
+button.go{font:inherit;font-weight:700;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--rust);color:#fff;box-shadow:2px 2px 0 var(--ink);cursor:pointer;margin-top:12px}
+label.all{display:flex;gap:8px;align-items:center;font-size:.9rem;margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+<p class="muted"><a href="/lab/">← Lab</a></p>
+<h1>Reminders lab</h1>
+<p class="muted">What each woman sees, day by day: the popups, the notifications on her lock screen, the emails and the calendar entries. Every date is worked out live from the same rule book the site and the notifications use (<code>wg-remind-core.js</code>), counted from today, so this page never goes out of date. Nothing here is saved or sent.</p>
+<div class="tabs" id="tabs" role="group" aria-label="Scenarios"></div>
+<div id="out"></div>
+</main>
+<script src="/assets/js/wg-remind-core.js?v=20261207b"></script>
+<script>
+(function(){
+  var C = window.WGRemindCore, T = C.localIso(new Date()), t0 = C.dn(T);
+  function day(n){ return C.iso(t0 + n); }
+  function nice(iso){ var d = new Date(iso + 'T00:00:00'); return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var CYCLE = ['Your cycle, on your phone','Day one starts with bleeding','Twenty eight is an average','Find your own average','A few days either side is ordinary','Is your period late?','Why your cycle length moves','What your body does mid-cycle','What a period app gets right','Your cycle is a vital sign','Take your dates with you','Keep your tracker going'];
+  var FERT = ['Your cycle, on your phone','A small habit to start early','Which days matter','Why day 14 is probably not your day','What your body tells you','Regular works better than strategic','A two person job','Before you buy that packet','What is known about goron tula','Your getting ready list','Take a list to the clinic','How are you doing in the wait?'];
+
+  // Each scenario: what she did, her device, her answer to the popup, and what she ticked.
+  var S = [
+    { id: 'two', name: 'Logs two dates', who: 'She logs two period start dates in the Period Tracker, about a month apart, and taps Yes on Android.',
+      device: 'android', answer: 'yes', weekly: 'cycle', cal: true, tool: 'period',
+      input: { fertility: { lmp: day(-19), cycle: 28, starts: [day(-49), day(-19)] }, used: {} } },
+    { id: 'four', name: 'Logs four dates, uses ovulation', who: 'She has logged four starts with cycles that vary, and also opened the Ovulation Calculator. Yes on Android.',
+      device: 'android', answer: 'yes', weekly: 'fertility', cal: false, tool: 'ovulation',
+      input: { fertility: { lmp: day(-12), cycle: 28, starts: [day(-102), day(-75), day(-43), day(-12)] }, used: { ovulation: 1 } } },
+    { id: 'notnow', name: 'Says Not now', who: 'She logs her last period and taps Not now on the popup, then adds the dates to her calendar.',
+      device: 'android', answer: 'notnow', weekly: null, cal: true, tool: 'period',
+      input: { fertility: { lmp: day(-8), cycle: 30, starts: [day(-8)] }, used: {} } },
+    { id: 'iphone', name: 'iPhone in Safari', who: 'She uses Safari on iPhone (no app on her Home Screen), so reminders come by email. She keeps both boxes ticked.',
+      device: 'iphone', answer: 'yes', weekly: 'cycle', cal: false, tool: 'period',
+      input: { fertility: { lmp: day(-21), cycle: 28, starts: [day(-50), day(-21)] }, used: {} } },
+    { id: 'signed', name: 'Signed in, new phone', who: 'She signed in on her old phone and logged three dates there. On a new phone she signs in with the same email: her dates and choices come back, and the reminders carry on.',
+      device: 'android', answer: 'already', weekly: 'cycle', cal: false, tool: 'period', signed: true,
+      input: { fertility: { lmp: day(-5), cycle: 28, starts: [day(-62), day(-34), day(-5)] }, used: {} } },
+    { id: 'preg', name: 'Pregnant', who: 'She saved a due date in the Due Date Calculator and taps Yes. Period reminders stop while she is pregnant.',
+      device: 'android', answer: 'yes', weekly: null, cal: false, tool: 'due',
+      input: { due: day(150), fertility: { lmp: day(-130), cycle: 28, starts: [] }, used: {} } },
+    { id: 'baby', name: 'New baby, feeding tracker', who: 'Her baby is 10 weeks old, she uses the Feeding and Sleep Tracker, and she said Yes.',
+      device: 'android', answer: 'yes', weekly: null, cal: false, tool: 'feeding',
+      input: { dob: day(-70), used: { feeding: 1 }, anchor: T } }
+  ];
+
+  function popups(s){
+    var out = [], isCycle = s.tool === 'period' || s.tool === 'ovulation';
+    if (s.answer === 'already') return ['No popup: she said yes on her old phone, and that choice came back with her account.', 'On Android the phone asks once for notification permission the first time she opens a tool on the new phone, because a permission belongs to each phone.'];
+    out.push('She sees her result. Three seconds later, or as soon as she scrolls past it, the popup slides up from the bottom (above the tab bar).');
+    if (isCycle) {
+      out.push('Popup 1: "' + (s.tool === 'period' ? 'Want a heads-up before your next period?' : 'Want a heads-up before your fertile window?') + '" ' + (s.device === 'iphone' ? 'No lock screen preview (no notifications in Safari). ' : 'With the lock screen preview. ') + 'Two boxes, both ticked: the reminder (' + (s.device === 'iphone' ? 'by email' : 'a notification') + ') and ' + (s.tool === 'period' ? '"Send me one email a week about my cycle"' : '"Send me one email a week while I try for a baby"') + '. An email field, unless she is signed in. The line above the buttons says what tapping Yes agrees to.');
+    } else out.push('Popup 1: "' + (C.ASK[C.BY_ID[s.tool] ? s.tool : 'period'] || 'Get reminders').replace(/^Get /, 'Want ') + '?" with the lock screen preview, Yes, remind me and Not now.');
+    if (s.answer === 'notnow') {
+      out.push('She taps Not now. ' + (isCycle ? 'Popup 2: "Add the dates to your calendar instead?" with Add to my calendar and No thanks.' : 'The popup closes.'));
+      out.push('The popup can come back on her next visit to any reminder tool, at most once every 3 days, and stops after her fifth Not now. The card under her result keeps a Turn on link.');
+      return out;
+    }
+    if (s.device === 'android') out.push('She taps Yes. Android shows its own box: "Allow Wholesome Girlies to send notifications?" She taps Allow.');
+    out.push('Popup 2: "Reminders are on." ' + (s.device === 'iphone' ? '"Check your email and tap the link to confirm." ' : '"You get one notification a day at 8am." ') + (s.weekly ? '"Your weekly email starts this week." ' : '') + (isCycle ? 'Then "Add the dates to your calendar too?" with Add to my calendar and No thanks.' : 'Done, and Change in Privacy choices.'));
+    if (s.device === 'iphone') out.push('The popup also suggests adding Girlies to her Home Screen, where notifications work on iPhone.');
+    return out;
+  }
+
+  function render(s){
+    var out = document.getElementById('out'); out.innerHTML = '';
+    var card = el('section', 'card'); out.appendChild(card);
+    card.appendChild(el('h2', '', s.name)); card.appendChild(el('p', '', s.who));
+    // what the tool works out
+    if (s.input.fertility && !s.input.due) {
+      var c = C.cycleOf(s.input.fertility), f = el('div', 'facts');
+      f.appendChild(el('span', '', 'Logged starts: ' + (s.input.fertility.starts.length ? s.input.fertility.starts.map(nice).join(', ') : 'none (she typed her last period)')));
+      f.appendChild(el('span', '', 'Her cycle: ' + c.len + ' days' + (c.n ? ', worked out from ' + c.n + (c.n === 1 ? ' gap' : ' gaps') + ' between her dates' : ', the length she picked') + (c.hi - c.lo >= 3 ? '. Her cycles run from ' + c.lo + ' to ' + c.hi + ' days, so dates show as a range.' : '.')));
+      var nx = []; for (var k = 1; k <= 3; k++) nx.push(nice(C.iso(c.last + c.len * k)));
+      f.appendChild(el('span', '', 'Next periods: ' + nx.join(', ')));
+      card.appendChild(el('h3', '', 'What the tool shows')); card.appendChild(f);
+    }
+    card.appendChild(el('h3', '', 'Popups, in order'));
+    var ol = el('ol', 'steps'); popups(s).forEach(function(x){ ol.appendChild(el('li', '', x)); }); card.appendChild(ol);
+
+    // the timeline
+    card.appendChild(el('h3', '', 'The next 45 days'));
+    var on = s.answer !== 'notnow', push = on && s.device !== 'iphone', mail = on && s.device === 'iphone';
+    var ev = on ? C.build(s.input, T) : [], byDay = {}; ev.forEach(function(e){ byDay[e.day] = e; });
+    var all = el('label', 'all'), cb = el('input'); cb.type = 'checkbox'; all.appendChild(cb); all.appendChild(el('span', '', 'Show every day (on a quiet day the notification is the daily card nudge)'));
+    card.appendChild(all);
+    var tb = el('table', 'tl'); card.appendChild(tb);
+    var cal = {};
+    if (s.cal && s.input.fertility) { var cc = C.cycleOf(s.input.fertility); for (var j = 1; j <= 3; j++) { var p = cc.last + cc.len * j; cal[C.iso(p - 2)] = 'Calendar alert: "Girlies reminder" (2 days to go)'; cal[C.iso(p)] = 'Calendar: "Girlies reminder", all day'; } }
+    var weekly = s.weekly === 'cycle' ? CYCLE : s.weekly === 'fertility' ? FERT : null;
+    function draw(){
+      tb.innerHTML = '';
+      for (var i = 0; i <= 45; i++) {
+        var d = day(i), e = byDay[d], cells = [], quiet = true;
+        if (push) {
+          var pk = C.pick({ events: ev.map(function(x){ return { day: x.day, key: x.key }; }), seen: '' }, d);
+          if (pk.kind === 'remind') { var w = C.words(e.key); cells.push(['note', pk.title, pk.body, 'Opens ' + pk.url + ': "' + w.text + '"']); quiet = false; }
+          else if (cb.checked) cells.push(['note', pk.title, pk.body, 'Opens the app home']);
+        }
+        if (mail && e) { var w2 = C.words(e.key); cells.push(['mail', 'Email: Your Girlies reminder', w2.text]); quiet = false; }
+        if (weekly && on) {
+          var off = s.signed ? 4 : 0; // a woman who joined on her old phone is already four weeks in
+          if (i === 0 && !s.signed) { cells.push(['mail', 'Email: You are on the list', 'The welcome for the weekly email.']); quiet = false; }
+          if (i > 0 && i % 7 === 3 && (i - 3) / 7 + off < weekly.length) { var n = (i - 3) / 7 + off; cells.push(['mail', 'Weekly email ' + (n + 1), weekly[n]]); quiet = false; }
+        }
+        if (mail && i === 0) { cells.push(['mail', 'Email: Confirm your Girlies reminders', 'She taps the link once, then the reminder emails start.']); quiet = false; }
+        if (cal[d]) { cells.push(['cal', '', cal[d]]); quiet = false; }
+        if (quiet && !cb.checked) continue;
+        var tr = el('tr'), td1 = el('td', '', i === 0 ? 'Today' : nice(d)), td2 = el('td');
+        if (!cells.length) td2.appendChild(el('span', 'quiet', 'Nothing'));
+        cells.forEach(function(x){
+          var b = el('span', x[0]); if (x[1]) b.appendChild(el('b', '', x[1])); b.appendChild(el('span', '', x[2])); td2.appendChild(b);
+          if (x[3]) td2.appendChild(el('span', 'opens', x[3]));
+        });
+        tr.appendChild(td1); tr.appendChild(td2); tb.appendChild(tr);
+      }
+      if (!tb.children.length) { var r = el('tr'), q = el('td', 'quiet', 'Nothing in the next 45 days. She said Not now, so the only reminders are the ones in her own calendar, if she added them.'); q.colSpan = 2; r.appendChild(q); tb.appendChild(r); }
+    }
+    cb.addEventListener('change', draw); draw();
+    var foot = [];
+    if (push) foot.push('Notifications: one a day at 8am. On a reminder day it names the reminder in discreet words; on Saturdays with no reminder it can be news about a new game, tool or report; any other day it is the daily card nudge.');
+    if (!s.input.used || !s.input.used.ovulation) if (s.input.fertility && !s.input.due) foot.push('No fertile window or ovulation reminders, because she has not opened the Ovulation Calculator.');
+    if (weekly) foot.push('Weekly email days are approximate: the automation sends one a week after the welcome.');
+    foot.forEach(function(x){ card.appendChild(el('p', 'muted', x)); });
+    var tools = { period: '/fertility/tools/period-tracker', ovulation: '/fertility/tools/ovulation-calculator', due: '/pregnancy/tools/due-date-calculator', feeding: '/parenting/tools/feeding-sleep-tracker' };
+    var a = el('a', 'try', 'Open the real tool to see the popups →'); a.href = (tools[s.tool] || '/') + (s.device === 'iphone' ? '?preview=iphone' : ''); card.appendChild(a);
+  }
+
+  var tabs = document.getElementById('tabs');
+  S.forEach(function(s, i){
+    var b = el('button', '', s.name); b.type = 'button'; b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    b.addEventListener('click', function(){ [].forEach.call(tabs.children, function(x){ x.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', 'true'); history.replaceState(null, '', '#' + s.id); render(s); });
+    tabs.appendChild(b);
+  });
+  var start = S.filter(function(s){ return '#' + s.id === location.hash; })[0] || S[0];
+  function pick(s){ [].forEach.call(tabs.children, function(x){ x.setAttribute('aria-pressed', x.textContent === s.name ? 'true' : 'false'); }); render(s); }
+  window.addEventListener('hashchange', function(){ var s = S.filter(function(x){ return '#' + x.id === location.hash; })[0]; if (s) pick(s); });
+  pick(start);
+})();
+</script>
+</body>
+</html>

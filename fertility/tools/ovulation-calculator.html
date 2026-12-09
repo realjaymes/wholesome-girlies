@@ -113,7 +113,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
 
     <div class="disclaimer">
-      <strong>Educational, not medical advice.</strong> This calculator uses the standard method (ovulation about 14 days before your next period, with a fertile window of roughly six days). Cycles vary, so treat this as a guide. Saved only on this phone. Nothing is sent to us.
+      <strong>Educational, not medical advice.</strong> This calculator uses the standard method (ovulation about 14 days before your next period, with a fertile window of roughly six days). Cycles vary, so treat this as a guide. Saved on this phone, and in your account when you sign in.
     </div>
 
     <div class="doctor-box">
@@ -215,7 +215,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </footer>
 
-<script src="/assets/js/wg-stage-date.js?v=20261010a"></script>
+<script src="/assets/js/wg-stage-date.js?v=20261207c"></script>
 <script>
 // Saved on this phone in wg_stage_fertility_v1: her last period and usual cycle length, shared with the Period Tracker. Format and rules: assets/js/wg-stage-date.js.
 (function(){
@@ -233,19 +233,25 @@ function addDays(date, n){ var x = new Date(date.getTime()); x.setDate(x.getDate
 function el(id){ return document.getElementById(id); }
 function cycleNote(){
   var e = ST.fertility.effectiveCycle(), chosen = parseInt(el('cyc').value, 10), n = el('cycNote');
-  if(e.source === 'average'){ n.textContent = 'Using your own average of ' + e.days + ' days, from your last ' + e.n + ' cycles in the Period Tracker. The box above is used only until you have logged three periods.'; }
-  else { n.textContent = 'Using the cycle length you picked above (' + chosen + ' days). Log your periods in the Period Tracker and we use your own average instead.'; }
-  return e.source === 'average' ? e.days : chosen;
+  if(e.source === 'average'){
+    if(e.days >= 21 && e.days <= 40) el('cyc').value = String(e.days);
+    var t = 'Your cycle: about ' + e.days + ' days, worked out from the periods you logged in the Period Tracker.';
+    if(e.hi - e.lo >= 3) t += ' Yours run from ' + e.lo + ' to ' + e.hi + ' days, so the window below is wider to cover both.';
+    if(e.skipped) t += ' We left out ' + (e.skipped === 1 ? 'one month' : e.skipped + ' months') + ' far from your usual.';
+    n.textContent = t; return e.days;
+  }
+  n.textContent = 'Using the cycle length you picked above (' + chosen + ' days). Log two periods in the Period Tracker and we work out your own cycle.';
+  return chosen;
 }
 function calcOvulation(quiet){
   var v = el('lmp').value;
   if(!v){ if(quiet !== true) alert('Please enter the first day of your last period.'); return; }
   if(quiet !== true){ ST.fertility.setCycle(parseInt(el('cyc').value, 10)); ST.fertility.setLmp(v); }
-  var cyc = cycleNote();
+  var cyc = cycleNote(), e = ST.fertility.effectiveCycle(), spread = e.source === 'average' && e.hi - e.lo >= 3;
   var lmp = new Date(v + 'T00:00:00');
   var ovulation = addDays(lmp, cyc - 14);
-  var winStart = addDays(ovulation, -5);
-  var winEnd = addDays(ovulation, 1);
+  var winStart = addDays(spread ? addDays(lmp, e.lo - 14) : ovulation, -5);
+  var winEnd = addDays(spread ? addDays(lmp, e.hi - 14) : ovulation, 1);
   var nextPeriod = addDays(lmp, cyc);
   el('window').textContent = fmt(winStart) + '  to  ' + fmt(winEnd);
   el('ovday').innerHTML = 'Most likely day of ovulation: <b>' + fmt(ovulation) + '</b>';
@@ -272,13 +278,16 @@ function calcOvulation(quiet){
 <script src="/assets/js/wg-cycle-cal.js?v=20261103a" defer></script>
 
 <script defer src="/assets/vendor/cookieconsent/cookieconsent.umd.js?v=3.1.0"></script>
-<script defer src="/assets/js/wg-consent.js?v=20261024c"></script>
+<script defer src="/assets/js/wg-consent.js?v=20261207a"></script>
 <script src="/assets/js/wg-article.js?v=20261110a" defer></script>
 <script defer src="/assets/js/wg-next.js?v=20261207a"></script>
 <script defer src="/assets/js/wg-arrows.js?v=20261010b"></script>
-<script defer src="/assets/js/wg-app.js?v=20261207a"></script>
+<script defer src="/assets/js/wg-app.js?v=20261207e"></script>
+<script defer src="/assets/js/wg-sync.js?v=20261207d"></script>
 <script defer src="/assets/js/wg-ideas.js?v=20261110a"></script>
 <script defer src="/assets/js/wg-streak.js?v=20261207a"></script>
-<script defer src="/assets/js/wg-capture.js?v=20261207a"></script>
+<script defer src="/assets/js/wg-remind-core.js?v=20261207d"></script>
+<script defer src="/assets/js/wg-remind.js?v=20261207d"></script>
+<script defer src="/assets/js/wg-capture.js?v=20261207d"></script>
 </body>
 </html>
