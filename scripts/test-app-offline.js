@@ -17,8 +17,21 @@ const freePort = () => new Promise((res) => { const s = net.createServer(); s.li
   await page.goto(B + '/relationships/guides/' , { waitUntil: 'load' }).catch(() => {});
   srv.kill(); await wait(800);
   const h1 = async (u) => { await page.goto(B + u, { waitUntil: 'load' }).catch(e => {}); return page.$eval('h1', h => h.textContent).catch(e => 'ERR ' + e.message.slice(0, 60)); };
-  for (const u of ['/pregnancy/tools/hospital-bag-checklist', '/parenting/tools/vaccination-tracker', '/app/', '/tools/', '/fertility/guides/ovulation-calculator-guide', '/programs/wife-material-blueprint']) console.log(u.padEnd(48), '→', await h1(u));
+  // What she must see with no connection (rules/10-app.md): every tool linked from /tools/, the app home and /tools/
+  // itself open from the cache with their own heading; a guide or sales page she never opened shows the offline page,
+  // which keeps the site font.
+  let failed = 0;
+  const ok = (label, pass, detail) => { if (!pass) failed++; console.log((pass ? 'PASS ' : 'FAIL ') + label.padEnd(58) + ' ' + detail); };
+  const OFFLINE = /^\s*You are offline/;
+  for (const u of ['/pregnancy/tools/hospital-bag-checklist', '/parenting/tools/vaccination-tracker', '/app/', '/tools/']) {
+    const h = await h1(u); ok(u + ' opens from the cache', !!h.trim() && !OFFLINE.test(h) && !/^ERR/.test(h), '→ ' + h.trim());
+  }
+  for (const u of ['/fertility/guides/ovulation-calculator-guide', '/programs/wife-material-blueprint']) {
+    const h = await h1(u); ok(u + ' shows the offline page', OFFLINE.test(h), '→ ' + h.trim());
+  }
   const styled = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
-  console.log('font on offline page:', styled);
+  ok('the offline page keeps the site font', /Nunito Sans/.test(styled), styled);
   await browser.close();
+  console.log(failed ? failed + ' failed' : 'ALL PASSED');
+  process.exit(failed ? 1 : 0);
 })();

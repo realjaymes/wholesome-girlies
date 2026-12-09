@@ -114,7 +114,8 @@ const OPEN = { '/first1000/status': { ok: true, taken: 8, cap: 100, left: 92, op
   const route = { '/account/state': { ok: true, state: { streak: { count: 6, best: 6, last_day: plus(-1), rest_used_week: null } } }, '/member/step': { ok: true, ends: plus(200) + 'T00:00:00Z', steps: {} } };
   t = await open(Object.assign(S({ count: 6, best: 6, last_day: plus(-1), milestones: [3] }), { wg_session_v1: JSON.stringify({ token: 'tok123' }) }), '/pregnancy/tools/hospital-bag-checklist', { route });
   await t.page.evaluate(() => WGStreak.record('x'));
-  await wait(4600);
+  // The member line arrives after the account call, so wait for it (up to 15 s) instead of a fixed pause a busy Mac can overrun.
+  await t.page.waitForFunction(() => { const e = document.querySelector('.wgs-sheet'); return e && /7 days in a row/.test(e.innerText) && /Member: we added/.test(e.innerText); }, { timeout: 15000 }).catch(() => {});
   const sheet = await text(t.page, '.wgs-sheet');
   ok('the milestone sheet shows 7 days, the ladder and the member line', /7 days in a row/.test(sheet) && /3 days/.test(sheet) && /30 days/.test(sheet) && /Member: we added/.test(sheet), sheet.slice(0, 200));
   ok('the sheet offers a share card', /Share my 7 days/.test(sheet));
