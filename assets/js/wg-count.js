@@ -63,7 +63,7 @@
     '.wc-hide{display:none!important}' +
     '.wc-actions{display:flex;flex-wrap:wrap;gap:var(--cta-stack);align-items:center}' +
     '.wc-hint{font-size:.9rem;margin:10px 0 0;color:var(--plum-soft,#555)}' +
-    '@media (max-width:520px){.tool-app.wc{padding:14px 10px}.wc-hands{gap:12px}.wc-line{padding:11px 12px}}' +
+    '@media (max-width:520px){.tool-app.wc{padding:14px 12px}.wc-hands{gap:12px}.wc-line{padding:11px 12px}}' +
     '@media (prefers-reduced-motion:reduce){.wc-cell,.wc-f,.wc-stbar span{transition:none}.wc-cell.wc-win,.wc-card.wc-in{animation:none}}';
 
   var FOLD_ORDER = [0, 1, 2, 3, 4, 9, 8, 7, 6, 5];
