@@ -104,15 +104,22 @@
   }
   // A test on localhost never writes a row to the Checkout Intents sheet or sends a Lead to the ad pixels.
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  function logIntent(d) {
+  /* The row says which checkout she is heading to. `checkout` is bachs or selar, and a Bachs row also carries checkout=bachs on its
+   * Page URL, the column the sheet's script writes for sure. A Bachs cart reaches Brevo from wg-pay when Bachs reports the checkout
+   * expired, so the Zap that adds cart rows to Brevo must skip rows whose Page URL contains checkout=bachs. href is the Selar buy
+   * link she clicked; forceSelar logs the row as a Selar cart when a Bachs checkout could not open and she goes to Selar after all. */
+  function logIntent(d, href, forceSelar) {
     if (LOCAL || !INTENT_SHEET || INTENT_SHEET.indexOf('PASTE_') === 0) return; // not configured yet → skip logging, still redirect
+    var bachs = !forceSelar && !!bachsSlug(href || '');
+    var pageUrl = loggedPageUrl();
+    if (bachs) pageUrl += (pageUrl.indexOf('?') < 0 ? '?' : '&') + 'checkout=bachs';
     try {
       fetch(INTENT_SHEET, {
         method: 'POST', mode: 'no-cors', keepalive: true, // 3 gotchas: no-cors + keepalive + text/plain
         headers: { 'Content-Type': 'text/plain' },
         body: JSON.stringify({
           name: d.name || '', email: d.email || '', phone: d.phone || '',
-          product: d.product || '', pageUrl: loggedPageUrl(), source: SOURCE, event: 'clicked_buy'
+          product: d.product || '', pageUrl: pageUrl, source: SOURCE, event: 'clicked_buy', checkout: bachs ? 'bachs' : 'selar'
         })
       });
     } catch (e) {}
@@ -194,7 +201,7 @@
         window.dataLayer.push({ event: 'bachs_checkout_open', item_id: body.product, value: Number(j.amount), currency: j.currency, transaction_id: j.order_id, eventCallback: go, eventTimeout: 1500 });
         setTimeout(go, 1500);
       })
-      .catch(function () { setBusy(false); openCheckout(selarUrl(href, d.name, d.email, d.phone)); close(); });
+      .catch(function () { setBusy(false); logIntent({ name: d.name, email: d.email, phone: d.phone, product: pendingProduct }, href, true); openCheckout(selarUrl(href, d.name, d.email, d.phone)); close(); });
   }
   function setBusy(on) {
     var b = modal && modal.querySelector('.wgbm-go');
@@ -325,7 +332,7 @@
       }
     } catch (e) {}
     fireEvent(pendingProduct, 'begin_checkout');
-    logIntent({ name: name, email: email, phone: phone, product: pendingProduct });
+    logIntent({ name: name, email: email, phone: phone, product: pendingProduct }, pendingHref);
     var slug = bachsSlug(pendingHref);
     if (slug) { payOnBachs(slug, pendingHref, { name: name, email: email, phone: phone }); return; }
     openCheckout(selarUrl(pendingHref, name, email, phone));
@@ -341,7 +348,7 @@
     var product = productFromHref(href), k = known();
     if (k.email && k.src === 'url') { // details from their own recovery/WhatsApp link → skip the form, straight to Selar prefilled (same tab)
       fireEvent(product, 'begin_checkout');
-      logIntent({ name: k.name, email: k.email, phone: k.phone, product: product });
+      logIntent({ name: k.name, email: k.email, phone: k.phone, product: product }, href);
       // Bachs takes several seconds to open, so she sees her filled-in form with "Opening payment…" meanwhile.
       if (bachsSlug(href)) { pendingHref = href; pendingProduct = product; open(k); payOnBachs(bachsSlug(href), href, k); return; }
       openCheckout(selarUrl(href, k.name, k.email, k.phone));
