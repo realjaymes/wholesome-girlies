@@ -39,11 +39,11 @@ const shot = (p, n) => SHOTS ? p.screenshot({ path: `${SHOTS}/${n}.png` }) : nul
   const endsBefore = sql(`SELECT ends_at FROM members WHERE email='${email}'`);
 
   // steps card before and after day 7
-  await p.goto(SITE + '/app/?f1kday=3', { waitUntil: 'networkidle0' }); await wait(1500);
+  await p.goto(SITE + '/app/?f1kday=3', { waitUntil: 'networkidle0' }); await wait(1500); await p.evaluate(() => document.querySelectorAll('details.wgh-more').forEach((x) => { x.open = true; })); await wait(600);
   let row = await p.evaluate(() => { const li = document.querySelector('.f1k-app li[data-f1k-step="feedback_d7"]'); return li ? { text: li.innerText.replace(/\n/g, ' | '), link: !!li.querySelector('a') } : null; });
   ok('steps card: before day 7 shows "Opens on day 7" and no link', !!row && /Opens on day 7/.test(row.text) && !row.link, row && row.text);
   await shot(p, 'steps-before-day7');
-  await p.goto(SITE + '/app/?f1kday=7', { waitUntil: 'networkidle0' }); await wait(1500);
+  await p.goto(SITE + '/app/?f1kday=7', { waitUntil: 'networkidle0' }); await wait(1500); await p.evaluate(() => document.querySelectorAll('details.wgh-more').forEach((x) => { x.open = true; })); await wait(600);
   row = await p.evaluate(() => { const li = document.querySelector('.f1k-app li[data-f1k-step="feedback_d7"]'); const a = li && li.querySelector('a'); return li ? { text: li.innerText.replace(/\n/g, ' | '), href: a ? a.getAttribute('href') : '' } : null; });
   ok('steps card: from day 7 links to the feedback page', !!row && row.href === '/first/feedback' && !/Opens on day 7/.test(row.text), row && (row.text + ' ' + row.href));
   await shot(p, 'steps-day7');

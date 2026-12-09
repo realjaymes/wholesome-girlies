@@ -118,7 +118,7 @@ const SINGLES = [['fertility', 'trying-to-conceive-blueprint'], ['pregnancy', 'f
     ok('name scenario, buyer: her Pregnancy home heading starts "Ada, your Plan"', /^Ada, your Plan, your community and your tools are all here\.$/.test(await page.$eval('.ph-top h1', (e) => e.textContent.trim())));
     await lab(page, 'nameskip');
     ok('name scenario, skipped: no ask and no name in the greeting', await page.evaluate(() => !document.getElementById('appAsk') && !/,/.test(document.getElementById('appTitle').textContent)));
-    ok('name scenario, skipped: Remove my name is hidden', await page.evaluate(() => document.getElementById('appNameRemove').hidden));
+    ok('name scenario, skipped: no Remove my name on the app home (it lives in My settings)', await page.evaluate(() => { const r = document.getElementById('appNameRemove'); return !r || r.hidden; }));
     await page._ctx.close();
 
     // ---- the app home, non-buyers ----
@@ -295,7 +295,8 @@ const SINGLES = [['fertility', 'trying-to-conceive-blueprint'], ['pregnancy', 'f
     ok('bundle owner: the Trying-to-Conceive sales page hides its bundle offer', !(await vis(page, '[data-bundle-offer]')));
     // a tool page never sells her the bundle
     await go(page, '/fertility/tools/ttc-checklist');
-    ok('bundle owner: a tool page offers no bundle', !(await hrefs(page, `a[href^="${BUNDLE}"]`)).some((h) => !/thank-you/.test(h)));
+    // her own program home and reader are fine; only a link to the bundle sales page would sell it to her
+    ok('bundle owner: a tool page offers no bundle', !(await hrefs(page, `a[href^="${BUNDLE}"]`)).some((h) => !/\/(thank-you|read)$/.test(h)));
     // a bundle owner who also owns Wife Material: the Wife Material home card (and the bundle line in it) stays hidden
     await page.evaluate(() => localStorage.setItem('wg_relationships_home', '{"u":"/programs/wife-material-blueprint/thank-you","l":"Wife Material home"}'));
     await go(page, '/programs/wife-material-blueprint/thank-you');
