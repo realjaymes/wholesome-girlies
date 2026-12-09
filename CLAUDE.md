@@ -21,7 +21,7 @@ This file holds every hard rule in one line, the push rule and the checks. The f
 | Email sign-in, accounts, The First 1,000, the day 7 feedback page | `rules/11-accounts-first-1000.md` |
 | The one main action on every surface (`wg-next.js`), offers, no prices in the app | `rules/12-one-next-action.md` |
 
-The full plans live in the Obsidian vault under `Areas/Work/Wholesome Girlies/`: page templates in `01 - Website Architecture & Build Plan.md`, analytics in `Analytics Setup.md`, consent in `Consent Banner Build Scope.md`, checkout in `Checkout Intent Setup.md`, SEO in `SEO/02 - SEO Implementation Plan.md`, compliance in `_Resources/Compliance - Green and Red Tiering.md`, copy in `Content/_ChatGPT Project — WG Copy Engine/`, and sharing, print, games, and the app in `06 - Virality Plan.md` (section 8). When a rule changes, update it in its `rules/` file, here if it is a hard rule, in the check script, and in the vault note that owns it.
+The full plans live in the Obsidian vault under `Areas/Work/Wholesome Girlies/`: page templates in `01 - Website Architecture & Build Plan.md`, analytics in `Analytics Setup.md`, consent in `Consent Banner Build Scope.md`, checkout in `Checkout Intent Setup.md`, SEO in `SEO/02 - SEO Implementation Plan.md`, compliance in `_Resources/Compliance - Green and Red Tiering.md`, copy in `Content/_ChatGPT Project — WG Copy Engine/`, and sharing, print, games, and the app in `Games & Virality/01 - Virality Plan.md` (section 8). When a rule changes, update it in its `rules/` file, here if it is a hard rule, in the check script, and in the vault note that owns it.
 
 ## Checks before a push
 
