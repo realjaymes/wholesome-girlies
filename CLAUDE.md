@@ -37,7 +37,7 @@ python3 scripts/check-pages.py
 
 ## Pushing
 
-- Deploy is a push to `main`: GitHub Actions runs the page check, then publishes to Pages. Claude pushes `main` only with James's go for that push, because a push ships every commit on `main`, including other sessions' finished but unpushed work. Before asking, check the current branch and list every unpushed commit and whose it is.
+- Deploy is a push to `main`: GitHub Actions runs the page check, then publishes to Pages. Cloudflare Pages, which serves the live site, builds the same push with `scripts/cf-build.sh`. Both deploys publish pages and assets only: `scripts/strip-working-files.sh` removes `CLAUDE.md`, `rules/`, `scripts/`, `README.md`, `LAUNCH-CHECKLIST.md` and `pricing.md` from what goes live (the GitHub workflow strips a copy, `scripts/cf-build.sh` strips its build folder), so none of them is public. `campaign.json` stays published, because the First 1,000 redirect reads it. Claude pushes `main` only with James's go for that push, because a push ships every commit on `main`, including other sessions' finished but unpushed work. Before asking, check the current branch and list every unpushed commit and whose it is.
 - A change to logic driven by her data updates the vault's `Site & App Logic.md` in the same session. *(hard)*
 - A change to what she sees or how she moves around reaches the vault's `07 - User Journeys, Navigation & Wireframes.md`, the `01 - Website Architecture & Build Plan.md` §4 templates and the Virality Plan through the weekly docs sweep (`com.jamespraise.wgdocsweep`, Sunday evening). *(hard)*
 - After every push that adds a tool, game, quiz or result, wait for the deploy and run `python3 scripts/check-live-previews.py`. *(hard on James's machine)*

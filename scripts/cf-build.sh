@@ -8,3 +8,6 @@
 # and PAY_API (plain, the payment server address, optional: it lets the gate refuse a made-up ?order=).
 set -e
 python3 scripts/check-pages.py
+# The build output is this folder, so remove the working files (CLAUDE.md, rules/, scripts/, pricing notes) after the
+# check, and the live site serves pages and assets only.
+bash scripts/strip-working-files.sh .
