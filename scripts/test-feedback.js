@@ -88,7 +88,10 @@ const shot = (p, n) => SHOTS ? p.screenshot({ path: `${SHOTS}/${n}.png` }) : nul
   const again = await p.$eval('#fbCard', e => e.innerText);
   ok('second visit: already sent, no stepper', /You have already sent your feedback\. Thank you\./.test(again) && !(await p.$('.fb-form')), again.replace(/\n/g, ' | '));
   await shot(p, 'feedback-already');
-  ok('the steps card marks the step done', (await (async () => { await p.goto(SITE + '/app/?f1kday=9', { waitUntil: 'networkidle0' }); await wait(1500); return p.evaluate(() => { const li = document.querySelector('.f1k-app li[data-f1k-step="feedback_d7"]'); return li; }); })()) === null);
+  // A finished step loses its data-f1k-step marker, so the card shows (inside the earn-months fold) with no open feedback step.
+  await p.goto(SITE + '/app/?f1kday=9', { waitUntil: 'networkidle0' }); await wait(1500); await p.evaluate(() => document.querySelectorAll('details.wgh-more').forEach((x) => { x.open = true; })); await wait(600);
+  const marked = await p.evaluate(() => ({ card: !!document.querySelector('.f1k-app'), open: !!document.querySelector('.f1k-app li[data-f1k-step="feedback_d7"]') }));
+  ok('the steps card marks the step done', marked.card && !marked.open, JSON.stringify(marked));
   ok('no answers in any page request URL', !calls.some(c => /fair|useful|better/.test(c)), calls.filter(c => /feedback/.test(c)).join(','));
   ok('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n')); await b.close();
