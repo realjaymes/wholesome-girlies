@@ -2,7 +2,7 @@
 
 Tools and research-backed guidance for women, at every stage: fertility, pregnancy, postpartum, parenting, and the relationships around them. Built for African women, at home and in the diaspora.
 
-Live site: https://wholesomegirlies.xyz (in setup)
+Live site: https://wholesomegirlies.xyz
 
 ## What Wholesome Girlies is
 
