@@ -51,6 +51,12 @@ function launcher() {
   }
   const page = await mk();
   page.on('pageerror', e => errs.push(e.message));
+  // Only the local test server is needed to measure layout. Blocking everything else keeps
+  // slow third-party tags (the TikTok pixel took up to 19 s) from timing the check out, and
+  // keeps test visits out of GA4, Clarity and TikTok.
+  const local = u => u.startsWith(B) || u.startsWith('data:') || u.startsWith('blob:');
+  if (L[0] === 'playwright-core') await page.route('**/*', r => local(r.request().url()) ? r.continue() : r.abort());
+  else { await page.setRequestInterception(true); page.on('request', r => local(r.url()) ? r.continue() : r.abort()); }
   for (const u of pages) {
     errs.length = 0;
     await page.goto(B + u, { waitUntil: 'load' });
